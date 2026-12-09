@@ -33,6 +33,17 @@ export default function PlayerView({ initialPin = '' }) {
       setSelectedOption(null);
     });
 
+    socket.on('player:room_closed', ({ message }) => {
+      alert(message || 'Room telah ditutup oleh host.');
+      setStep('ENTER_PIN');
+      setPin('');
+      setNickname('');
+      setErrorMsg('');
+      setSelectedOption(null);
+      setRoundResult(null);
+      setFinalPodium(null);
+    });
+
     socket.on('player:get_ready', ({ countdown }) => {
       setStep('GET_READY');
       setCountdown(countdown);
@@ -73,6 +84,7 @@ export default function PlayerView({ initialPin = '' }) {
       socket.off('player:join_error');
       socket.off('player:join_success');
       socket.off('player:kicked');
+      socket.off('player:room_closed');
       socket.off('player:get_ready');
       socket.off('player:get_ready_tick');
       socket.off('player:question_start');

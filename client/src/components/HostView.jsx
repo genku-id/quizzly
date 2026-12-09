@@ -23,7 +23,7 @@ import {
   Music
 } from 'lucide-react';
 
-export default function HostView({ onSwitchToCreate, onEditQuiz }) {
+export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 0 }) {
   const [quizzes, setQuizzes] = useState([]);
   const [selectedQuiz, setSelectedQuiz] = useState(null);
   const [previewQuizId, setPreviewQuizId] = useState(null);
@@ -42,8 +42,14 @@ export default function HostView({ onSwitchToCreate, onEditQuiz }) {
   const [selectedLobbyTrack, setSelectedLobbyTrack] = useState(LOBBY_TRACKS[0]);
   const [winnerCount, setWinnerCount] = useState(3);
   const [showJoinPopup, setShowJoinPopup] = useState(false);
+  const [openRooms, setOpenRooms] = useState([]);
 
   const questionTimerRef = useRef(null);
+  const pinRef = useRef(null);
+
+  useEffect(() => {
+    pinRef.current = pin;
+  }, [pin]);
 
   useEffect(() => {
     if (!showJoinPopup) return;
@@ -68,7 +74,22 @@ export default function HostView({ onSwitchToCreate, onEditQuiz }) {
 
   useEffect(() => {
     fetchQuizzes();
-  }, []);
+  }, [refreshToken]);
+
+  const resetToSelect = () => {
+    soundManager.stopMusic();
+    setStep('SELECT_QUIZ');
+    setPin(null);
+    setPlayers([]);
+    setCurrentQuestion(null);
+    setResultData(null);
+    setLeaderboardData(null);
+    setPodiumData(null);
+    setAnswersCount(0);
+    setShowJoinPopup(false);
+    if (questionTimerRef.current) clearInterval(questionTimerRef.current);
+    socket.emit('host:list_rooms');
+  };
 
   // Socket listeners for host
   useEffect(() => {
@@ -76,8 +97,89 @@ export default function HostView({ onSwitchToCreate, onEditQuiz }) {
       setPin(data.pin);
       setStep('LOBBY');
       setPlayers([]);
+      setCurrentQuestion(null);
+      setResultData(null);
+      setLeaderboardData(null);
+      setPodiumData(null);
+      setAnswersCount(0);
+      setShowJoinPopup(false);
       soundManager.playMusic('lobby', selectedLobbyTrack.file, true);
     });
+
+    socket.on('host:rooms_updated', (rooms) => {
+      setOpenRooms(Array.isArray(rooms) ? rooms : []);
+    });
+
+    socket.on('host:room_joined', (data) => {
+      if (!data) return;
+
+      setPin(data.pin);
+      setWinnerCount(data.winnerCount || 3);
+      setPlayers(data.players || []);
+      setStep(data.state || 'LOBBY');
+      setCountdown(data.countdown || 0);
+      setResultData(data.result || null);
+      setLeaderboardData(data.leaderboard || null);
+      setPodiumData(data.podium || null);
+      setShowJoinPopup(false);
+
+      if (data.question) {
+        setCurrentQuestion({
+          ...data.question,
+          totalQuestions: data.totalQuestions,
+          questionText: data.question.question,
+          totalPlayers: data.question.totalPlayers ?? (data.players?.length || 0)
+        });
+        setAnswersCount(data.question.answersCount || 0);
+      } else {
+        setCurrentQuestion(null);
+        setAnswersCount(0);
+      }
+
+      if (data.state === 'QUESTION' && data.question) {
+        const remaining = data.question.remainingTime ?? data.question.timeLimit;
+        setTimeLeft(remaining);
+        const musicFile = data.question.timeLimit <= 10
+          ? '/audio/answer_10sec.mp3'
+          : data.question.timeLimit <= 20
+          ? '/audio/answer_20sec.mp3'
+          : '/audio/answer_30sec.mp3';
+        soundManager.playMusic('timer', musicFile, false);
+
+        if (questionTimerRef.current) clearInterval(questionTimerRef.current);
+        let t = remaining;
+        questionTimerRef.current = setInterval(() => {
+          t -= 1;
+          setTimeLeft(t);
+          if (t <= 0) {
+            clearInterval(questionTimerRef.current);
+            questionTimerRef.current = null;
+          }
+        }, 1000);
+      } else if (data.state === 'LOBBY') {
+        soundManager.playMusic('lobby', selectedLobbyTrack.file, true);
+      } else {
+        soundManager.stopMusic();
+      }
+    });
+
+    socket.on('host:room_closed', () => {
+      resetToSelect();
+    });
+
+    socket.on('host:control_transferred', (data) => {
+      alert(data?.message || 'Kontrol room diambil alih perangkat lain.');
+      resetToSelect();
+    });
+
+    const requestRooms = () => {
+      socket.emit('host:list_rooms');
+      if (pinRef.current) {
+        socket.emit('host:join_room', { pin: pinRef.current });
+      }
+    };
+    socket.on('connect', requestRooms);
+    if (socket.connected) requestRooms();
 
     socket.on('host:error', (data) => {
       alert(data.message || 'Terjadi kesalahan pada room host.');
@@ -167,6 +269,11 @@ export default function HostView({ onSwitchToCreate, onEditQuiz }) {
 
     return () => {
       socket.off('host:room_created');
+      socket.off('host:rooms_updated');
+      socket.off('host:room_joined');
+      socket.off('host:room_closed');
+      socket.off('host:control_transferred');
+      socket.off('connect', requestRooms);
       socket.off('host:error');
       socket.off('game:player_joined');
       socket.off('game:player_left');
@@ -187,6 +294,20 @@ export default function HostView({ onSwitchToCreate, onEditQuiz }) {
       socket.connect();
     }
     socket.emit('host:create_room', { quizId: selectedQuiz.id });
+  };
+
+  const handleJoinRoom = (roomPin) => {
+    if (!socket.connected) {
+      socket.connect();
+    }
+    socket.emit('host:join_room', { pin: roomPin });
+  };
+
+  const handleCloseRoom = (roomPin) => {
+    if (!confirm(`Tutup room PIN ${roomPin}? Pemain akan dikeluarkan dan room tidak bisa dilanjutkan lagi.`)) {
+      return;
+    }
+    socket.emit('host:close_room', { pin: roomPin });
   };
 
   const handleStartGame = () => {
@@ -313,6 +434,63 @@ export default function HostView({ onSwitchToCreate, onEditQuiz }) {
             <h2 className="text-2xl font-black text-[#46178f]">Daftar Kuis Anda</h2>
           </div>
           <p className="text-sm text-gray-500 mb-6">Pilih kuis yang ingin dipandu, atau tinjau, edit, dan duplikat bank soal.</p>
+
+          {openRooms.length > 0 && (
+            <div className="mb-6">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="font-black text-[#46178f] flex items-center space-x-2">
+                  <Users className="w-4 h-4" />
+                  <span>Room Aktif ({openRooms.length})</span>
+                </h3>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
+                  Bisa dilanjutkan
+                </span>
+              </div>
+
+              <div className="space-y-2 max-h-[28vh] overflow-y-auto pr-1">
+                {openRooms.map((room) => (
+                  <div
+                    key={room.pin}
+                    className="border-2 border-amber-300 bg-amber-50 rounded-2xl p-3 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center space-x-2 flex-wrap">
+                        <span className="font-black text-[#46178f]">PIN {room.pin}</span>
+                        <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                          room.status === 'LOBBY'
+                            ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
+                            : 'bg-orange-100 text-orange-700 border border-orange-300'
+                        }`}>
+                          {room.status === 'LOBBY' ? 'Menunggu' : 'Sedang Bermain'}
+                        </span>
+                      </div>
+                      <div className="text-xs text-gray-600 truncate mt-0.5">
+                        {room.quizTitle} · {room.playerCount} pemain
+                      </div>
+                    </div>
+
+                    <div className="flex items-center space-x-1.5 flex-shrink-0">
+                      <button
+                        onClick={() => handleJoinRoom(room.pin)}
+                        className="bg-[#26890c] hover:bg-[#1f7309] text-white text-xs font-black px-3 py-2 rounded-xl transition-all cursor-pointer flex items-center space-x-1"
+                        title="Lanjutkan room ini"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-white" />
+                        <span>Lanjutkan</span>
+                      </button>
+                      <button
+                        onClick={() => handleCloseRoom(room.pin)}
+                        className="bg-white hover:bg-red-50 text-gray-400 hover:text-red-500 border border-gray-200 p-2 rounded-xl transition-all cursor-pointer"
+                        title="Tutup room"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="space-y-3 max-h-[48vh] overflow-y-auto mb-6 pr-1">
             {quizzes.map((q) => {
@@ -528,14 +706,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz }) {
           {/* Action buttons (Tutup Room & Mulai Kuis) */}
           <div className="flex justify-between items-center">
             <button
-              onClick={() => {
-                if (confirm('Tutup room ini dan kembali ke daftar kuis?')) {
-                  soundManager.stopMusic();
-                  setStep('SELECT_QUIZ');
-                  setPlayers([]);
-                  setPin('');
-                }
-              }}
+              onClick={() => handleCloseRoom(pin)}
               className="bg-white/15 hover:bg-white/25 text-white font-bold py-3 px-6 rounded-2xl transition-all cursor-pointer text-sm border border-white/20"
             >
               Tutup Room

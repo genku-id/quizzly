@@ -148,6 +148,28 @@ if (fs.existsSync(distPath)) {
 io.on('connection', (socket) => {
   console.log(`[Socket] Connected: ${socket.id}`);
 
+  const canControl = (pin) => {
+    const room = roomManager.getRoom(pin);
+    if (!room) return false;
+    return !room.hostSocketId || room.hostSocketId === socket.id;
+  };
+
+  const leavePreviousHostRoom = () => {
+    const previousPin = socket.data.hostPin;
+    if (!previousPin) return;
+    const previousRoom = roomManager.getRoom(previousPin);
+    if (previousRoom && previousRoom.hostSocketId === socket.id) {
+      previousRoom.hostSocketId = null;
+    }
+    socket.leave(`host:${previousPin}`);
+    socket.data.hostPin = null;
+  };
+
+  // 0. Host asks for the list of open rooms
+  socket.on('host:list_rooms', () => {
+    socket.emit('host:rooms_updated', roomManager.listRooms());
+  });
+
   // 1. Host creates a room
   socket.on('host:create_room', ({ quizId }) => {
     const quiz = getQuizById(quizId);
@@ -155,8 +177,11 @@ io.on('connection', (socket) => {
       return socket.emit('host:error', { message: 'Kuis tidak ditemukan!' });
     }
 
+    leavePreviousHostRoom();
+
     const room = roomManager.createRoom(quiz, socket.id);
     socket.join(`host:${room.pin}`);
+    socket.data.hostPin = room.pin;
 
     console.log(`[Host] Created room PIN: ${room.pin} for quiz "${quiz.title}"`);
     socket.emit('host:room_created', {
@@ -164,6 +189,59 @@ io.on('connection', (socket) => {
       quizTitle: quiz.title,
       totalQuestions: quiz.questions.length
     });
+  });
+
+  // 1b. Host resumes / takes over an existing open room
+  socket.on('host:join_room', ({ pin }) => {
+    const room = roomManager.getRoom(pin);
+    if (!room) {
+      return socket.emit('host:error', { message: 'Room tidak ditemukan atau sudah ditutup.' });
+    }
+    if (room.state === 'PODIUM' || room.state === 'FINISHED') {
+      return socket.emit('host:error', { message: 'Room sudah selesai. Hasilnya tersedia di Riwayat.' });
+    }
+
+    if (socket.data.hostPin && socket.data.hostPin !== pin) {
+      leavePreviousHostRoom();
+    }
+
+    if (room.hostSocketId && room.hostSocketId !== socket.id) {
+      const previousHost = io.sockets.sockets.get(room.hostSocketId);
+      if (previousHost) {
+        previousHost.leave(`host:${pin}`);
+        previousHost.emit('host:control_transferred', {
+          pin,
+          message: 'Kontrol room telah diambil alih oleh perangkat lain.'
+        });
+      }
+    }
+
+    room.hostSocketId = socket.id;
+    socket.join(`host:${pin}`);
+    socket.data.hostPin = pin;
+
+    const snapshot = roomManager.buildHostSnapshot(pin);
+    console.log(`[Host] Resumed room PIN: ${pin}`);
+    socket.emit('host:room_joined', snapshot);
+  });
+
+  // 1c. Host closes a room permanently
+  socket.on('host:close_room', ({ pin }) => {
+    const room = roomManager.getRoom(pin);
+    if (!room) return;
+    if (!canControl(pin)) {
+      return socket.emit('host:error', { message: 'Kontrol room dipegang perangkat lain.' });
+    }
+
+    io.to(`host:${pin}`).emit('host:room_closed', { pin });
+    io.to(`players:${pin}`).emit('player:room_closed', {
+      message: 'Room telah ditutup oleh host.'
+    });
+
+    if (socket.data.hostPin === pin) {
+      socket.data.hostPin = null;
+    }
+    roomManager.deleteRoom(pin);
   });
 
   // 2. Player joins room via PIN & Nickname
@@ -194,6 +272,9 @@ io.on('connection', (socket) => {
 
   // 3. Host starts game
   socket.on('host:start_game', ({ pin, winnerCount }) => {
+    if (!canControl(pin)) {
+      return socket.emit('host:error', { message: 'Kontrol room dipegang perangkat lain.' });
+    }
     const success = roomManager.startGame(pin, winnerCount);
     if (!success) {
       socket.emit('host:error', { message: 'Gagal memulai kuis (pastikan ada pemain yang bergabung).' });
@@ -207,11 +288,17 @@ io.on('connection', (socket) => {
 
   // 5. Host advances (Result -> Leaderboard -> Next Question / Podium)
   socket.on('host:advance', ({ pin }) => {
+    if (!canControl(pin)) {
+      return socket.emit('host:error', { message: 'Kontrol room dipegang perangkat lain.' });
+    }
     roomManager.advanceGame(pin);
   });
 
   // 6. Host kicks player
   socket.on('host:kick', ({ pin, targetPlayerId }) => {
+    if (!canControl(pin)) {
+      return socket.emit('host:error', { message: 'Kontrol room dipegang perangkat lain.' });
+    }
     const kicked = roomManager.kickPlayer(pin, targetPlayerId);
     if (kicked) {
       io.to(targetPlayerId).emit('player:kicked', { message: 'Kamu telah dikeluarkan oleh host.' });
@@ -228,6 +315,7 @@ io.on('connection', (socket) => {
 
   // Disconnect
   socket.on('disconnect', () => {
+    roomManager.detachHost(socket.id);
     const removed = roomManager.removePlayer(socket.id);
     if (removed) {
       const { room, player } = removed;

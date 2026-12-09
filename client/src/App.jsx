@@ -15,6 +15,9 @@ export default function App() {
   });
   const [initialPin, setInitialPin] = useState('');
   const [editingQuiz, setEditingQuiz] = useState(null);
+  const [quizRefreshToken, setQuizRefreshToken] = useState(0);
+
+  const refreshQuizList = () => setQuizRefreshToken((token) => token + 1);
 
   // Admin login modal state
   const [showLoginModal, setShowLoginModal] = useState(false);
@@ -83,6 +86,7 @@ export default function App() {
       setShowLoginModal(true);
       return;
     }
+    refreshQuizList();
     setMode('host');
   };
 
@@ -91,7 +95,10 @@ export default function App() {
       {/* GLOBAL NAVIGATION HEADER */}
       <header className="h-[60px] bg-black/30 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-4 sm:px-8 z-50">
         <div
-          onClick={() => setMode(isAdminLoggedIn ? 'host' : 'play')}
+          onClick={() => {
+            if (isAdminLoggedIn) refreshQuizList();
+            setMode(isAdminLoggedIn ? 'host' : 'play');
+          }}
           className="flex items-center space-x-2 cursor-pointer select-none"
         >
           <span className="text-2xl font-black tracking-tight text-white drop-shadow">
@@ -236,6 +243,7 @@ export default function App() {
             <HostView
               onSwitchToCreate={handleStartCreate}
               onEditQuiz={handleEditQuiz}
+              refreshToken={quizRefreshToken}
             />
           </div>
         )}
@@ -245,10 +253,12 @@ export default function App() {
             quizToEdit={editingQuiz}
             onBack={() => {
               setEditingQuiz(null);
+              refreshQuizList();
               setMode('host');
             }}
             onHostCreatedQuiz={() => {
               setEditingQuiz(null);
+              refreshQuizList();
               setMode('host');
             }}
           />

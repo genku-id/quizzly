@@ -28,10 +28,145 @@ export class RoomManager {
       players: new Map(), // socketId -> playerData
       answers: new Map(), // socketId -> { optionIndex, timeTaken, isCorrect, points }
       winnerCount: 3,
+      createdAt: Date.now(),
+      getReadyEndsAt: null,
     };
 
     this.rooms.set(pin, room);
+    this.broadcastRooms();
     return room;
+  }
+
+  listRooms() {
+    return Array.from(this.rooms.values())
+      .filter(room => room.state !== 'PODIUM' && room.state !== 'FINISHED')
+      .map(room => ({
+        pin: room.pin,
+        quizId: room.quiz.id,
+        quizTitle: room.quiz.title,
+        state: room.state,
+        status: room.state === 'LOBBY' ? 'LOBBY' : 'PLAYING',
+        totalQuestions: room.quiz.questions.length,
+        currentQuestionIndex: room.currentQuestionIndex,
+        playerCount: room.players.size,
+        createdAt: room.createdAt
+      }))
+      .sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  broadcastRooms() {
+    this.io.emit('host:rooms_updated', this.listRooms());
+  }
+
+  detachHost(socketId) {
+    for (const room of this.rooms.values()) {
+      if (room.hostSocketId === socketId) {
+        room.hostSocketId = null;
+      }
+    }
+  }
+
+  buildHostSnapshot(pin) {
+    const room = this.rooms.get(pin);
+    if (!room) return null;
+
+    const q = room.quiz.questions[room.currentQuestionIndex] || null;
+    const totalPlayers = room.players.size;
+    const allPlayers = Array.from(room.players.values()).map(p => ({
+      id: p.id,
+      name: p.name,
+      score: p.score,
+      streak: p.streak
+    }));
+
+    const snapshot = {
+      pin: room.pin,
+      quizId: room.quiz.id,
+      quizTitle: room.quiz.title,
+      totalQuestions: room.quiz.questions.length,
+      state: room.state,
+      winnerCount: room.winnerCount,
+      currentQuestionIndex: room.currentQuestionIndex,
+      players: allPlayers,
+      countdown: 0,
+      question: null,
+      result: null,
+      leaderboard: null,
+      podium: null
+    };
+
+    if (q && ['GET_READY', 'QUESTION', 'RESULT'].includes(room.state)) {
+      const duration = q.timeLimit || 20;
+      let remainingTime = duration;
+      if (room.state === 'QUESTION' && room.questionStartTime) {
+        remainingTime = Math.max(0, Math.ceil(duration - (Date.now() - room.questionStartTime) / 1000));
+      }
+      snapshot.question = {
+        questionIndex: room.currentQuestionIndex,
+        totalQuestions: room.quiz.questions.length,
+        question: q.question,
+        questionText: q.question,
+        options: q.options.map(o => o.text),
+        timeLimit: duration,
+        remainingTime,
+        totalPlayers,
+        answersCount: room.answers.size
+      };
+    }
+
+    if (room.state === 'GET_READY' && room.getReadyEndsAt) {
+      snapshot.countdown = Math.max(0, Math.ceil((room.getReadyEndsAt - Date.now()) / 1000));
+    }
+
+    if (room.state === 'RESULT' && q) {
+      const stats = new Array(q.options.length).fill(0);
+      for (const ans of room.answers.values()) {
+        if (ans.optionIndex >= 0 && ans.optionIndex < stats.length) {
+          stats[ans.optionIndex]++;
+        }
+      }
+      snapshot.result = {
+        correctOptionIndex: q.options.findIndex(o => o.isCorrect),
+        stats,
+        totalAnswers: room.answers.size,
+        totalPlayers
+      };
+    }
+
+    if (room.state === 'LEADERBOARD') {
+      const rankedPlayers = Array.from(room.players.values())
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 10);
+      snapshot.leaderboard = {
+        top10: rankedPlayers.map((p, idx) => ({
+          rank: idx + 1,
+          id: p.id,
+          name: p.name,
+          score: p.score,
+          streak: p.streak
+        })),
+        isLastQuestion: room.currentQuestionIndex >= room.quiz.questions.length - 1
+      };
+    }
+
+    if (room.state === 'PODIUM') {
+      const allRanked = Array.from(room.players.values()).sort((a, b) => b.score - a.score);
+      const winnerCount = Math.min(allRanked.length, Math.max(1, parseInt(room.winnerCount, 10) || 3));
+      const winners = allRanked.slice(0, winnerCount).map((p, idx) => ({
+        rank: idx + 1,
+        id: p.id,
+        name: p.name,
+        score: p.score
+      }));
+      snapshot.podium = {
+        winnerCount,
+        winners,
+        top3: winners.slice(0, 3),
+        allPlayers: allRanked.map((p, idx) => ({ rank: idx + 1, name: p.name, score: p.score }))
+      };
+    }
+
+    return snapshot;
   }
 
   getRoom(pin) {
@@ -59,6 +194,7 @@ export class RoomManager {
     };
 
     room.players.set(socketId, player);
+    this.broadcastRooms();
     return { player, room };
   }
 
@@ -67,6 +203,7 @@ export class RoomManager {
       if (room.players.has(socketId)) {
         const player = room.players.get(socketId);
         room.players.delete(socketId);
+        this.broadcastRooms();
         return { room, player };
       }
     }
@@ -79,6 +216,7 @@ export class RoomManager {
     if (room.players.has(targetPlayerId)) {
       const p = room.players.get(targetPlayerId);
       room.players.delete(targetPlayerId);
+      this.broadcastRooms();
       return p;
     }
     return null;
@@ -104,6 +242,8 @@ export class RoomManager {
     room.state = 'GET_READY';
     room.currentQuestionIndex = questionIndex;
     room.answers.clear();
+    room.getReadyEndsAt = Date.now() + 5000;
+    this.broadcastRooms();
 
     const q = room.quiz.questions[questionIndex];
     let count = 5;
@@ -143,6 +283,8 @@ export class RoomManager {
 
     room.state = 'QUESTION';
     room.questionStartTime = Date.now();
+    room.getReadyEndsAt = null;
+    this.broadcastRooms();
     const q = room.quiz.questions[room.currentQuestionIndex];
     const duration = q.timeLimit || 20;
 
@@ -231,6 +373,7 @@ export class RoomManager {
     if (!room || room.state !== 'QUESTION') return;
 
     room.state = 'RESULT';
+    this.broadcastRooms();
     const q = room.quiz.questions[room.currentQuestionIndex];
     const correctOptionIndex = q.options.findIndex(o => o.isCorrect);
 
@@ -277,6 +420,7 @@ export class RoomManager {
     if (!room) return;
 
     room.state = 'LEADERBOARD';
+    this.broadcastRooms();
 
     const rankedPlayers = Array.from(room.players.values())
       .sort((a, b) => b.score - a.score)
@@ -305,6 +449,8 @@ export class RoomManager {
     if (!room) return;
 
     room.state = 'PODIUM';
+    room.getReadyEndsAt = null;
+    this.broadcastRooms();
 
     const allRanked = Array.from(room.players.values())
       .sort((a, b) => b.score - a.score);
@@ -378,6 +524,7 @@ export class RoomManager {
       if (room.countdownTimer) clearInterval(room.countdownTimer);
       if (room.questionTimer) clearTimeout(room.questionTimer);
       this.rooms.delete(pin);
+      this.broadcastRooms();
     }
   }
 }
