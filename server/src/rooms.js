@@ -87,7 +87,12 @@ export class RoomManager {
   startGame(pin, winnerCount = 3) {
     const room = this.rooms.get(pin);
     if (!room || room.players.size === 0) return false;
-    room.winnerCount = Math.max(1, parseInt(winnerCount) || 3);
+    const requested = parseInt(winnerCount, 10);
+    if (Number.isNaN(requested)) {
+      room.winnerCount = 3;
+    } else {
+      room.winnerCount = Math.min(room.players.size, Math.max(1, requested));
+    }
     this.startGetReady(pin, 0);
     return true;
   }
@@ -304,7 +309,7 @@ export class RoomManager {
     const allRanked = Array.from(room.players.values())
       .sort((a, b) => b.score - a.score);
 
-    const winnerCount = Math.max(1, room.winnerCount || 3);
+    const winnerCount = Math.min(allRanked.length, Math.max(1, parseInt(room.winnerCount, 10) || 3));
     const winners = allRanked.slice(0, winnerCount).map((p, idx) => ({
       rank: idx + 1,
       id: p.id,
