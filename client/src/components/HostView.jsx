@@ -41,8 +41,18 @@ export default function HostView({ onSwitchToCreate, onEditQuiz }) {
   const [isMuted, setIsMuted] = useState(false);
   const [selectedLobbyTrack, setSelectedLobbyTrack] = useState(LOBBY_TRACKS[0]);
   const [winnerCount, setWinnerCount] = useState(3);
+  const [showJoinPopup, setShowJoinPopup] = useState(false);
 
   const questionTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (!showJoinPopup) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowJoinPopup(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showJoinPopup]);
 
   const fetchQuizzes = () => {
     fetch(`${import.meta.env.VITE_BACKEND_URL || ''}/api/quizzes`)
@@ -424,8 +434,13 @@ export default function HostView({ onSwitchToCreate, onEditQuiz }) {
       {/* 2. LOBBY */}
       {step === 'LOBBY' && (
         <div className="flex-1 flex flex-col justify-between p-8 max-w-6xl mx-auto w-full">
-          {/* Top Banner with PIN & QR Code */}
-          <div className="bg-white text-gray-900 rounded-3xl p-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
+          {/* Top Banner with PIN & QR Code (klik untuk memperbesar) */}
+          <button
+            type="button"
+            onClick={() => setShowJoinPopup(true)}
+            title="Klik untuk memperbesar QR Code & PIN"
+            className="group relative bg-white text-gray-900 rounded-3xl p-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6 w-full text-left cursor-pointer hover:shadow-amber-300/40 hover:ring-4 hover:ring-amber-300/60 transition-all"
+          >
             <div className="space-y-1 text-center md:text-left">
               <span className="text-xs font-black uppercase tracking-widest text-gray-400">Bergabung di HP:</span>
               <div className="text-2xl font-black text-[#46178f]">{window.location.host}</div>
@@ -440,7 +455,12 @@ export default function HostView({ onSwitchToCreate, onEditQuiz }) {
             <div className="bg-white p-2 rounded-2xl border-2 border-gray-200 shadow-sm flex items-center justify-center">
               <QRCodeSVG value={joinUrl} size={110} />
             </div>
-          </div>
+
+            <span className="absolute -top-3 right-4 inline-flex items-center space-x-1 bg-amber-400 text-amber-950 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity">
+              <Maximize2 className="w-3 h-3" />
+              <span>Klik untuk perbesar</span>
+            </span>
+          </button>
 
           {/* Players joined grid */}
           <div className="my-8 flex-1">
@@ -775,6 +795,41 @@ export default function HostView({ onSwitchToCreate, onEditQuiz }) {
             >
               Mainkan Kuis Lain
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* POPUP JOIN: QR & PIN DIPERBESAR */}
+      {showJoinPopup && pin && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowJoinPopup(false)}
+        >
+          <div
+            className="relative bg-white text-gray-900 rounded-3xl shadow-2xl w-full max-w-xl p-8 text-center animate-pop max-h-[95vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setShowJoinPopup(false)}
+              className="absolute top-4 right-4 w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition-colors cursor-pointer"
+              title="Tutup"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <span className="text-xs font-black uppercase tracking-widest text-gray-400">Bergabung di HP</span>
+            <div className="text-2xl font-black text-[#46178f] mt-1">{window.location.host}</div>
+
+            <div className="mt-6 mb-6 flex justify-center">
+              <div className="bg-white p-4 rounded-3xl border-2 border-gray-200 shadow-inner">
+                <QRCodeSVG value={joinUrl} size={280} />
+              </div>
+            </div>
+
+            <span className="text-xs font-black uppercase tracking-widest text-gray-400 block mb-1">Game PIN</span>
+            <div className="text-7xl font-black tracking-[0.2em] font-mono text-black leading-none">{pin}</div>
+            <p className="text-xs text-gray-500 mt-4 break-all">{joinUrl}</p>
           </div>
         </div>
       )}
