@@ -806,7 +806,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz }) {
           onClick={() => setShowJoinPopup(false)}
         >
           <div
-            className="relative bg-white text-gray-900 rounded-3xl shadow-2xl w-full max-w-xl p-8 text-center animate-pop max-h-[95vh] overflow-y-auto"
+            className="relative bg-white text-gray-900 rounded-3xl shadow-2xl w-full max-w-xl p-8 text-center animate-pop max-h-[95vh] overflow-y-auto no-scrollbar"
             onClick={(e) => e.stopPropagation()}
           >
             <button
