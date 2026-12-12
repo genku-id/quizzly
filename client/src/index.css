@@ -1,16 +1,79 @@
 @import "tailwindcss";
 
+/* ============================================================
+   Tema gelap PAT 2026 (diselaraskan dengan pat2026-site & instan-app)
+   --app-bg  #0b0b0b   latar utama
+   --surface #141416   kartu
+   --surface-2 #1b1b1e input & tombol sekunder
+   --border  #2a2a2e   garis
+   --text    #f4f4f5   teks utama
+   --muted   #9a9aa2   teks sekunder
+   ============================================================ */
+:root {
+  --app-bg: #0b0b0b;
+  --surface: #141416;
+  --surface-2: #1b1b1e;
+  --border: #2a2a2e;
+  --text: #f4f4f5;
+  --muted: #9a9aa2;
+  --faint: #6b6b73;
+  color-scheme: dark;
+}
+
 @layer base {
+  html {
+    background-color: var(--app-bg);
+  }
+
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: "Raleway", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
-    background-color: #46178f;
-    color: #ffffff;
+    background-color: var(--app-bg);
+    color: var(--text);
     user-select: none;
     -webkit-user-select: none;
     overflow-x: hidden;
+    overscroll-behavior-y: none;
   }
+
+  /* Input/select tanpa kelas warna tetap terbaca di tema gelap */
+  input,
+  select,
+  textarea {
+    color: var(--text);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--faint);
+  }
+
+  ::selection {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  :where(button, input, select, textarea, a):focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.55);
+    outline-offset: 2px;
+  }
+}
+
+/* Scrollbar tipis ala PAT */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3e transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #3a3a3e;
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 /* Custom pulse animations for buzzer / buttons */

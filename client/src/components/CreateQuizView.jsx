@@ -180,28 +180,28 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
 
   if (savedQuiz) {
     return (
-      <div className="max-w-xl mx-auto my-12 p-8 bg-white text-gray-900 rounded-3xl shadow-2xl text-center animate-pop">
-        <div className="w-16 h-16 bg-emerald-100 text-[#26890c] rounded-full flex items-center justify-center mx-auto mb-4">
+      <div className="max-w-xl mx-auto my-12 p-8 bg-[#141416] text-[#f4f4f5] rounded-3xl shadow-2xl text-center animate-pop">
+        <div className="w-16 h-16 bg-[#0d2b21] text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4">
           <CheckCircle2 className="w-10 h-10" />
         </div>
-        <h2 className="text-3xl font-black text-[#46178f]">
+        <h2 className="text-3xl font-black text-white">
           {quizToEdit ? 'Perubahan Kuis Disimpan!' : 'Kuis Berhasil Dibuat!'}
         </h2>
-        <p className="text-lg font-bold text-gray-700 mt-2">{savedQuiz.title}</p>
-        <p className="text-sm text-gray-500 mb-8">{savedQuiz.questions.length} Pertanyaan tersimpan di server.</p>
+        <p className="text-lg font-bold text-[#e5e5e5] mt-2">{savedQuiz.title}</p>
+        <p className="text-sm text-[#9a9aa2] mb-8">{savedQuiz.questions.length} Pertanyaan tersimpan di server.</p>
 
         <div className="flex flex-col sm:flex-row gap-3">
           <button
             onClick={onBack}
-            className="flex-1 py-3 px-4 border-2 border-gray-300 hover:bg-gray-100 font-bold rounded-xl transition-all cursor-pointer"
+            className="flex-1 py-3 px-4 border-2 border-[#3a3a3e] hover:bg-[#1b1b1e] font-bold rounded-xl transition-all cursor-pointer"
           >
             Kembali ke Daftar Kuis
           </button>
           <button
             onClick={() => onHostCreatedQuiz(savedQuiz)}
-            className="flex-1 py-3 px-4 bg-[#26890c] hover:bg-[#1f7309] text-white font-extrabold rounded-xl shadow-lg transition-all cursor-pointer flex items-center justify-center space-x-2"
+            className="flex-1 py-3 px-4 bg-white hover:bg-[#e5e5e5] text-[#0b0b0c] font-extrabold rounded-xl shadow-lg transition-all cursor-pointer flex items-center justify-center space-x-2"
           >
-            <Play className="w-5 h-5 fill-white" />
+            <Play className="w-5 h-5 fill-[#0b0b0c]" />
             <span>Host Kuis Ini Sekarang</span>
           </button>
         </div>
@@ -219,22 +219,22 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali</span>
         </button>
-        <h1 className="text-2xl md:text-3xl font-black text-amber-300">
+        <h1 className="text-2xl md:text-3xl font-black text-white">
           {quizToEdit ? 'Edit Kuis' : 'Buat Kuis Baru'}
         </h1>
       </div>
 
       {errorMsg && (
-        <div className="bg-red-500/90 text-white font-bold p-4 rounded-2xl mb-6 shadow-lg border border-red-300">
+        <div className="bg-red-500/90 text-white font-bold p-4 rounded-2xl mb-6 shadow-lg border border-red-500/40">
           ⚠️ {errorMsg}
         </div>
       )}
 
       <form onSubmit={handleSaveQuiz} className="space-y-6">
         {/* Title & Description Card */}
-        <div className="bg-white text-gray-900 rounded-3xl p-6 shadow-xl space-y-4">
+        <div className="bg-[#141416] text-[#f4f4f5] rounded-3xl p-6 shadow-xl space-y-4">
           <div>
-            <label className="block text-xs font-black uppercase tracking-wider text-gray-500 mb-1">
+            <label className="block text-xs font-black uppercase tracking-wider text-[#9a9aa2] mb-1">
               Judul Kuis *
             </label>
             <input
@@ -243,12 +243,12 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Contoh: Kuis Cerdas Cermat Kemerdekaan"
-              className="w-full text-xl font-bold py-2.5 px-4 rounded-xl border-2 border-gray-200 focus:border-[#46178f] outline-none"
+              className="w-full text-xl font-bold py-2.5 px-4 rounded-xl border-2 border-[#2a2a2e] focus:border-white/50 outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-black uppercase tracking-wider text-gray-500 mb-1">
+            <label className="block text-xs font-black uppercase tracking-wider text-[#9a9aa2] mb-1">
               Deskripsi Singkat (Opsional)
             </label>
             <input
@@ -256,7 +256,7 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Deskripsi singkat tentang kuis ini..."
-              className="w-full text-sm font-medium py-2 px-4 rounded-xl border-2 border-gray-200 focus:border-[#46178f] outline-none"
+              className="w-full text-sm font-medium py-2 px-4 rounded-xl border-2 border-[#2a2a2e] focus:border-white/50 outline-none"
             />
           </div>
         </div>
@@ -264,22 +264,22 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
         {/* Questions List */}
         <div className="space-y-6">
           {questions.map((q, qIdx) => (
-            <div key={q.id} className="bg-white text-gray-900 rounded-3xl p-6 shadow-xl border-2 border-purple-100">
+            <div key={q.id} className="bg-[#141416] text-[#f4f4f5] rounded-3xl p-6 shadow-xl border-2 border-[#2a2a2e]">
               <div className="flex flex-wrap justify-between items-center gap-3 mb-3">
-                <span className="font-black text-lg text-[#46178f]">
+                <span className="font-black text-lg text-white">
                   Soal #{qIdx + 1}
                 </span>
 
                 <div className="flex items-center space-x-2">
                   {/* Question Type Toggle */}
-                  <div className="bg-gray-100 p-1 rounded-xl flex items-center text-xs font-bold">
+                  <div className="bg-[#1b1b1e] p-1 rounded-xl flex items-center text-xs font-bold">
                     <button
                       type="button"
                       onClick={() => handleToggleQuestionType(qIdx, 'multiple_choice')}
                       className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
                         q.type === 'multiple_choice'
-                          ? 'bg-[#46178f] text-white shadow'
-                          : 'text-gray-600 hover:text-gray-900'
+                          ? 'bg-[#0b0b0c] text-white shadow'
+                          : 'text-[#c6c6c6] hover:text-[#f4f4f5]'
                       }`}
                     >
                       4 Opsi
@@ -289,8 +289,8 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
                       onClick={() => handleToggleQuestionType(qIdx, 'true_false')}
                       className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
                         q.type === 'true_false'
-                          ? 'bg-[#46178f] text-white shadow'
-                          : 'text-gray-600 hover:text-gray-900'
+                          ? 'bg-[#0b0b0c] text-white shadow'
+                          : 'text-[#c6c6c6] hover:text-[#f4f4f5]'
                       }`}
                     >
                       Benar/Salah
@@ -298,12 +298,12 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
                   </div>
 
                   {/* Time limit dropdown */}
-                  <div className="flex items-center space-x-1.5 bg-gray-100 px-3 py-1.5 rounded-xl text-sm font-bold">
-                    <span className="text-gray-500 text-xs">Waktu:</span>
+                  <div className="flex items-center space-x-1.5 bg-[#1b1b1e] px-3 py-1.5 rounded-xl text-sm font-bold">
+                    <span className="text-[#9a9aa2] text-xs">Waktu:</span>
                     <select
                       value={q.timeLimit}
                       onChange={(e) => handleTimeLimitChange(qIdx, e.target.value)}
-                      className="bg-transparent font-extrabold text-[#46178f] outline-none cursor-pointer text-xs"
+                      className="bg-transparent border-0 font-extrabold text-white outline-none cursor-pointer text-xs"
                     >
                       <option value={5}>5s</option>
                       <option value={10}>10s</option>
@@ -317,7 +317,7 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
                   <button
                     type="button"
                     onClick={() => handleDuplicateQuestion(qIdx)}
-                    className="p-1.5 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+                    className="p-1.5 text-[#6b6b73] hover:text-[#e5e5e5] transition-colors cursor-pointer"
                     title="Duplikat pertanyaan ini"
                   >
                     <Copy className="w-4 h-4" />
@@ -326,7 +326,7 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
                   <button
                     type="button"
                     onClick={() => handleRemoveQuestion(qIdx)}
-                    className="p-1.5 text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
+                    className="p-1.5 text-[#6b6b73] hover:text-red-500 transition-colors cursor-pointer"
                     title="Hapus soal"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -341,7 +341,7 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
                 value={q.question}
                 onChange={(e) => handleQuestionTextChange(qIdx, e.target.value)}
                 placeholder="Ketik pertanyaan kuis di sini..."
-                className="w-full text-lg font-bold py-3 px-4 rounded-2xl border-2 border-gray-200 focus:border-[#46178f] outline-none mb-4"
+                className="w-full text-lg font-bold py-3 px-4 rounded-2xl border-2 border-[#2a2a2e] focus:border-white/50 outline-none mb-4"
               />
 
               {/* Options Grid */}
@@ -353,8 +353,8 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
                       key={optIdx}
                       className={`flex items-center p-2.5 rounded-2xl border-2 transition-all ${
                         opt.isCorrect
-                          ? 'border-emerald-500 bg-emerald-50/60'
-                          : 'border-gray-200'
+                          ? 'border-emerald-500/60 bg-[#0d2b21]'
+                          : 'border-[#2a2a2e]'
                       }`}
                     >
                       {/* Shape Icon */}
@@ -368,7 +368,7 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
                         value={opt.text}
                         onChange={(e) => handleOptionTextChange(qIdx, optIdx, e.target.value)}
                         placeholder={`Pilihan ${shape.label}...`}
-                        className="flex-1 mx-2 text-sm font-bold bg-transparent outline-none text-gray-800"
+                        className="flex-1 mx-2 text-sm font-bold bg-transparent border-0 outline-none text-[#f4f4f5]"
                       />
 
                       {/* Correct Answer Checkbox button */}
@@ -377,8 +377,8 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
                         onClick={() => handleSetCorrectOption(qIdx, optIdx)}
                         className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all cursor-pointer ${
                           opt.isCorrect
-                            ? 'bg-emerald-500 border-emerald-500 text-white shadow-md'
-                            : 'border-gray-300 text-transparent hover:border-gray-400'
+                            ? 'bg-emerald-500 border-emerald-500/60 text-white shadow-md'
+                            : 'border-[#3a3a3e] text-transparent hover:border-[#4a4a4e]'
                         }`}
                         title="Tandai sebagai jawaban benar"
                       >
@@ -406,7 +406,7 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
           <button
             type="button"
             onClick={() => handleAddQuestion('true_false')}
-            className="flex-1 py-3 px-4 border-2 border-dashed border-amber-300/80 hover:border-amber-300 text-amber-300 font-extrabold rounded-2xl transition-all flex items-center justify-center space-x-2 cursor-pointer hover:bg-amber-400/10"
+            className="flex-1 py-3 px-4 border-2 border-dashed border-white/30 hover:border-white/30 text-white font-extrabold rounded-2xl transition-all flex items-center justify-center space-x-2 cursor-pointer hover:bg-white/10"
           >
             <Plus className="w-5 h-5" />
             <span>Tambah Benar/Salah (2 Opsi)</span>
@@ -415,7 +415,7 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
           <button
             type="submit"
             disabled={isSaving}
-            className="flex-1 py-3 px-6 bg-[#26890c] hover:bg-[#1f7309] text-white font-black text-lg rounded-2xl shadow-xl transition-all flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
+            className="flex-1 py-3 px-6 bg-white hover:bg-[#e5e5e5] text-[#0b0b0c] font-black text-lg rounded-2xl shadow-xl transition-all flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
           >
             <Save className="w-5 h-5" />
             <span>{isSaving ? 'Menyimpan...' : (quizToEdit ? 'Simpan Perubahan' : 'Simpan Kuis')}</span>

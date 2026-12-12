@@ -380,11 +380,11 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
   const joinUrl = `${window.location.origin}?pin=${pin}`;
 
   return (
-    <div className="w-full min-h-[calc(100vh-60px)] flex flex-col justify-between">
+    <div className="w-full min-h-[calc(100vh-58px)] flex flex-col justify-between">
       {/* TOP CONTROLS BAR (HOST ONLY) */}
-      <div className="flex justify-between items-center px-6 py-3 bg-black/20 backdrop-blur-md border-b border-white/10 text-white">
+      <div className="flex justify-between items-center px-4 sm:px-6 py-3 bg-[#0b0b0b]/85 backdrop-blur-xl border-b border-[#2a2a2e] text-white">
         <div className="flex items-center space-x-3">
-          <span className="font-black text-xl text-amber-300 tracking-wide">Quizzly HOST</span>
+          <span className="font-black text-xl text-white tracking-wide">Kuis <span className="text-[#9a9aa2]">HOST</span></span>
           {pin && (
             <span className="bg-white/20 text-white font-mono px-3 py-1 rounded-full text-sm font-bold">
               PIN: {pin}
@@ -395,14 +395,14 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
         <div className="flex items-center space-x-3">
           {step === 'LOBBY' && (
             <div className="flex items-center space-x-2 bg-white/15 px-3 py-1.5 rounded-xl border border-white/20 text-xs font-bold">
-              <Music className="w-4 h-4 text-amber-300" />
+              <Music className="w-4 h-4 text-white" />
               <select
                 value={selectedLobbyTrack.id}
                 onChange={(e) => handleChangeLobbyTrack(e.target.value)}
                 className="bg-transparent text-white font-bold outline-none cursor-pointer"
               >
                 {LOBBY_TRACKS.map(t => (
-                  <option key={t.id} value={t.id} className="text-gray-900 font-bold">
+                  <option key={t.id} value={t.id} className="text-[#f4f4f5] font-bold">
                     {t.name}
                   </option>
                 ))}
@@ -429,20 +429,20 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
 
       {/* 1. SELECT QUIZ */}
       {step === 'SELECT_QUIZ' && (
-        <div className="max-w-3xl mx-auto my-auto p-6 bg-white text-gray-900 rounded-3xl shadow-2xl w-full">
+        <div className="max-w-3xl mx-auto my-auto p-6 bg-[#141416] text-[#f4f4f5] rounded-3xl shadow-2xl w-full">
           <div className="mb-1">
-            <h2 className="text-2xl font-black text-[#46178f]">Daftar Kuis Anda</h2>
+            <h2 className="text-2xl font-black text-white">Daftar Kuis Anda</h2>
           </div>
-          <p className="text-sm text-gray-500 mb-6">Pilih kuis yang ingin dipandu, atau tinjau, edit, dan duplikat bank soal.</p>
+          <p className="text-sm text-[#9a9aa2] mb-6">Pilih kuis yang ingin dipandu, atau tinjau, edit, dan duplikat bank soal.</p>
 
           {openRooms.length > 0 && (
             <div className="mb-6">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="font-black text-[#46178f] flex items-center space-x-2">
+                <h3 className="font-black text-white flex items-center space-x-2">
                   <Users className="w-4 h-4" />
                   <span>Room Aktif ({openRooms.length})</span>
                 </h3>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#9a9aa2] bg-[#1b1b1e] border border-white/30 px-2 py-0.5 rounded-full">
                   Bisa dilanjutkan
                 </span>
               </div>
@@ -451,20 +451,20 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
                 {openRooms.map((room) => (
                   <div
                     key={room.pin}
-                    className="border-2 border-amber-300 bg-amber-50 rounded-2xl p-3 flex items-center justify-between gap-3"
+                    className="border-2 border-white/30 bg-[#141416] rounded-2xl p-3 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center space-x-2 flex-wrap">
-                        <span className="font-black text-[#46178f]">PIN {room.pin}</span>
+                        <span className="font-black text-white">PIN {room.pin}</span>
                         <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
                           room.status === 'LOBBY'
-                            ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
-                            : 'bg-orange-100 text-orange-700 border border-orange-300'
+                            ? 'bg-[#0d2b21] text-emerald-300 border border-emerald-500/40'
+                            : 'bg-[#2a1a0f] text-orange-300 border border-orange-500/40'
                         }`}>
                           {room.status === 'LOBBY' ? 'Menunggu' : 'Sedang Bermain'}
                         </span>
                       </div>
-                      <div className="text-xs text-gray-600 truncate mt-0.5">
+                      <div className="text-xs text-[#c6c6c6] truncate mt-0.5">
                         {room.quizTitle} · {room.playerCount} pemain
                       </div>
                     </div>
@@ -472,15 +472,15 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
                     <div className="flex items-center space-x-1.5 flex-shrink-0">
                       <button
                         onClick={() => handleJoinRoom(room.pin)}
-                        className="bg-[#26890c] hover:bg-[#1f7309] text-white text-xs font-black px-3 py-2 rounded-xl transition-all cursor-pointer flex items-center space-x-1"
+                        className="bg-white hover:bg-[#e5e5e5] text-[#0b0b0c] text-xs font-black px-3 py-2 rounded-xl transition-all cursor-pointer flex items-center space-x-1"
                         title="Lanjutkan room ini"
                       >
-                        <Play className="w-3.5 h-3.5 fill-white" />
+                        <Play className="w-3.5 h-3.5 fill-[#0b0b0c]" />
                         <span>Lanjutkan</span>
                       </button>
                       <button
                         onClick={() => handleCloseRoom(room.pin)}
-                        className="bg-white hover:bg-red-50 text-gray-400 hover:text-red-500 border border-gray-200 p-2 rounded-xl transition-all cursor-pointer"
+                        className="bg-[#141416] hover:bg-[#2a1113] text-[#6b6b73] hover:text-red-500 border border-[#2a2a2e] p-2 rounded-xl transition-all cursor-pointer"
                         title="Tutup room"
                       >
                         <X className="w-4 h-4" />
@@ -503,23 +503,23 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
                   onClick={() => setSelectedQuiz(q)}
                   className={`p-4 rounded-2xl border-2 transition-all cursor-pointer ${
                     isSelected
-                      ? 'border-[#46178f] bg-purple-50/60 shadow-md'
-                      : 'border-gray-200 hover:border-gray-300'
+                      ? 'border-white/40 bg-[#141416]/60 shadow-md'
+                      : 'border-[#2a2a2e] hover:border-[#3a3a3e]'
                   }`}
                 >
                   <div className="flex justify-between items-start">
                     <div className="flex-1 pr-3">
                       <div className="flex items-center space-x-2">
-                        <h3 className="font-extrabold text-lg text-gray-800">{q.title}</h3>
+                        <h3 className="font-extrabold text-lg text-[#f4f4f5]">{q.title}</h3>
                         {isSelected && (
-                          <span className="w-5 h-5 rounded-full bg-[#46178f] text-white flex items-center justify-center text-xs">
+                          <span className="w-5 h-5 rounded-full bg-[#0b0b0c] text-white flex items-center justify-center text-xs">
                             <Check className="w-3 h-3 stroke-[3]" />
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-gray-500 mt-0.5">{q.description || 'Kuis interaktif'}</p>
+                      <p className="text-xs text-[#9a9aa2] mt-0.5">{q.description || 'Kuis interaktif'}</p>
                       <div className="flex items-center space-x-2 mt-2">
-                        <span className="text-xs font-bold text-[#46178f] bg-purple-100 px-2.5 py-0.5 rounded-full">
+                        <span className="text-xs font-bold text-white bg-[#1b1b1e] px-2.5 py-0.5 rounded-full">
                           {q.questions.length} Pertanyaan
                         </span>
                       </div>
@@ -530,7 +530,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
                       <button
                         onClick={() => setPreviewQuizId(isPreviewOpen ? null : q.id)}
                         className={`p-2 rounded-xl transition-colors cursor-pointer ${
-                          isPreviewOpen ? 'bg-[#46178f] text-white' : 'text-gray-500 hover:bg-gray-100'
+                          isPreviewOpen ? 'bg-[#0b0b0c] text-white' : 'text-[#9a9aa2] hover:bg-[#1b1b1e]'
                         }`}
                         title="Tinjau Pertanyaan"
                       >
@@ -539,7 +539,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
 
                       <button
                         onClick={() => onEditQuiz(q)}
-                        className="p-2 text-gray-500 hover:text-[#46178f] hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
+                        className="p-2 text-[#9a9aa2] hover:text-white hover:bg-[#1b1b1e] rounded-xl transition-colors cursor-pointer"
                         title="Edit Kuis"
                       >
                         <Edit className="w-4 h-4" />
@@ -547,7 +547,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
 
                       <button
                         onClick={(e) => handleDuplicateQuiz(e, q.id)}
-                        className="p-2 text-gray-500 hover:text-[#26890c] hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
+                        className="p-2 text-[#9a9aa2] hover:text-white hover:bg-[#1b1b1e] rounded-xl transition-colors cursor-pointer"
                         title="Duplikat Kuis"
                       >
                         <Copy className="w-4 h-4" />
@@ -555,7 +555,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
 
                       <button
                         onClick={(e) => handleDeleteQuiz(e, q.id)}
-                        className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
+                        className="p-2 text-[#6b6b73] hover:text-red-500 hover:bg-[#2a1113] rounded-xl transition-colors cursor-pointer"
                         title="Hapus Kuis"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -565,12 +565,12 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
 
                   {/* PREVIEW ACCORDION */}
                   {isPreviewOpen && (
-                    <div className="mt-4 pt-3 border-t border-purple-200 space-y-2 text-xs">
-                      <p className="font-extrabold uppercase text-[#46178f] tracking-wider">Daftar Pertanyaan:</p>
+                    <div className="mt-4 pt-3 border-t border-[#2a2a2e] space-y-2 text-xs">
+                      <p className="font-extrabold uppercase text-white tracking-wider">Daftar Pertanyaan:</p>
                       {q.questions.map((item, idx) => (
-                        <div key={idx} className="bg-white p-2.5 rounded-xl border border-gray-200">
-                          <div className="font-bold text-gray-800">
-                            {idx + 1}. {item.question} <span className="text-gray-400 font-normal">({item.timeLimit}s)</span>
+                        <div key={idx} className="bg-[#141416] p-2.5 rounded-xl border border-[#2a2a2e]">
+                          <div className="font-bold text-[#f4f4f5]">
+                            {idx + 1}. {item.question} <span className="text-[#6b6b73] font-normal">({item.timeLimit}s)</span>
                           </div>
                           <div className="grid grid-cols-2 gap-1.5 mt-2">
                             {item.options.map((opt, oIdx) => (
@@ -578,8 +578,8 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
                                 key={oIdx}
                                 className={`px-2 py-1 rounded-lg text-xs font-semibold flex items-center justify-between ${
                                   opt.isCorrect
-                                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold'
-                                    : 'bg-gray-100 text-gray-600'
+                                    ? 'bg-[#0d2b21] text-emerald-300 border border-emerald-500/40 font-bold'
+                                    : 'bg-[#1b1b1e] text-[#c6c6c6]'
                                 }`}
                               >
                                 <span className="truncate">{opt.text}</span>
@@ -600,9 +600,9 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
             <button
               onClick={handleStartRoom}
               disabled={!selectedQuiz}
-              className="w-full py-3.5 px-6 bg-[#26890c] hover:bg-[#1f7309] text-white font-extrabold rounded-xl shadow-lg transition-all cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50 text-base"
+              className="w-full py-3.5 px-6 bg-white hover:bg-[#e5e5e5] text-[#0b0b0c] font-extrabold rounded-xl shadow-lg transition-all cursor-pointer flex items-center justify-center space-x-2 disabled:opacity-50 text-base"
             >
-              <Play className="w-5 h-5 fill-white" />
+              <Play className="w-5 h-5 fill-[#0b0b0c]" />
               <span>Buka Room Host</span>
             </button>
           </div>
@@ -617,24 +617,24 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
             type="button"
             onClick={() => setShowJoinPopup(true)}
             title="Klik untuk memperbesar QR Code & PIN"
-            className="group relative bg-white text-gray-900 rounded-3xl p-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6 w-full text-left cursor-pointer hover:shadow-amber-300/40 hover:ring-4 hover:ring-amber-300/60 transition-all"
+            className="group relative bg-[#141416] text-[#f4f4f5] rounded-3xl p-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6 w-full text-left cursor-pointer hover:shadow-black/40 hover:ring-4 hover:ring-white/30 transition-all"
           >
             <div className="space-y-1 text-center md:text-left">
-              <span className="text-xs font-black uppercase tracking-widest text-gray-400">Bergabung di HP:</span>
-              <div className="text-2xl font-black text-[#46178f]">{window.location.host}</div>
-              <p className="text-xs text-gray-500">Buka di browser HP atau scan QR Code di samping</p>
+              <span className="text-xs font-black uppercase tracking-widest text-[#6b6b73]">Bergabung di HP:</span>
+              <div className="text-2xl font-black text-white">{window.location.host}</div>
+              <p className="text-xs text-[#9a9aa2]">Buka di browser HP atau scan QR Code di samping</p>
             </div>
 
-            <div className="text-center bg-gray-50 border-2 border-gray-200 px-8 py-3 rounded-2xl shadow-inner">
-              <span className="text-xs font-black uppercase tracking-widest text-gray-400 block mb-1">Game PIN</span>
-              <div className="text-6xl font-black tracking-widest font-mono text-black">{pin}</div>
+            <div className="text-center bg-[#101012] border-2 border-[#2a2a2e] px-8 py-3 rounded-2xl shadow-inner">
+              <span className="text-xs font-black uppercase tracking-widest text-[#6b6b73] block mb-1">Game PIN</span>
+              <div className="text-6xl font-black tracking-widest font-mono text-white">{pin}</div>
             </div>
 
-            <div className="bg-white p-2 rounded-2xl border-2 border-gray-200 shadow-sm flex items-center justify-center">
+            <div className="bg-white p-2 rounded-2xl border-2 border-[#2a2a2e] shadow-sm flex items-center justify-center">
               <QRCodeSVG value={joinUrl} size={110} />
             </div>
 
-            <span className="absolute -top-3 right-4 inline-flex items-center space-x-1 bg-amber-400 text-amber-950 text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity">
+            <span className="absolute -top-3 right-4 inline-flex items-center space-x-1 bg-white text-[#0b0b0c] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity">
               <Maximize2 className="w-3 h-3" />
               <span>Klik untuk perbesar</span>
             </span>
@@ -644,7 +644,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
           <div className="my-8 flex-1">
             <div className="flex justify-between items-center mb-4">
               <div className="flex items-center space-x-2 text-white font-bold text-xl">
-                <Users className="w-6 h-6 text-amber-300" />
+                <Users className="w-6 h-6 text-white" />
                 <span>Peserta ({players.length}):</span>
               </div>
               {players.length === 0 && (
@@ -674,7 +674,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
           {/* Settings: Jumlah Pencari Juara (Podium) */}
           <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center space-x-3 text-center sm:text-left">
-              <div className="w-10 h-10 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center flex-shrink-0 shadow-md">
+              <div className="w-10 h-10 rounded-xl bg-white text-[#0b0b0c] flex items-center justify-center flex-shrink-0 shadow-md">
                 <Trophy className="w-5 h-5" />
               </div>
               <div>
@@ -698,7 +698,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
                   const val = parseInt(e.target.value, 10);
                   setWinnerCount(Number.isNaN(val) ? 1 : Math.min(99, Math.max(1, val)));
                 }}
-                className="w-20 px-3 py-1.5 rounded-lg text-sm font-black bg-white/90 text-gray-900 outline-none focus:ring-2 focus:ring-amber-300"
+                className="w-20 px-3 py-1.5 rounded-lg text-sm font-black bg-[#141416]/95 text-[#f4f4f5] outline-none focus:ring-2 focus:ring-white/40"
               />
             </div>
           </div>
@@ -714,9 +714,9 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
             <button
               onClick={handleStartGame}
               disabled={players.length === 0}
-              className="bg-[#26890c] hover:bg-[#1f7309] disabled:opacity-40 text-white font-black text-2xl py-4 px-12 rounded-2xl shadow-2xl transition-all cursor-pointer flex items-center space-x-3"
+              className="bg-white hover:bg-[#e5e5e5] disabled:opacity-40 text-[#0b0b0c] font-black text-2xl py-4 px-12 rounded-2xl shadow-2xl transition-all cursor-pointer flex items-center space-x-3"
             >
-              <Play className="w-7 h-7 fill-white" />
+              <Play className="w-7 h-7 fill-[#0b0b0c]" />
               <span>Mulai Kuis</span>
             </button>
           </div>
@@ -726,13 +726,13 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
       {/* 3. GET READY */}
       {step === 'GET_READY' && (
         <div className="flex-1 flex flex-col justify-center items-center text-center p-8">
-          <span className="text-2xl font-black text-amber-300 uppercase tracking-widest mb-4">
+          <span className="text-2xl font-black text-white uppercase tracking-widest mb-4">
             Pertanyaan {currentQuestion?.questionIndex + 1} dari {currentQuestion?.totalQuestions}
           </span>
           <h2 className="text-4xl md:text-5xl font-black text-white max-w-4xl leading-tight mb-10 drop-shadow-lg">
             {currentQuestion?.questionText}
           </h2>
-          <div className="w-36 h-36 rounded-full border-8 border-amber-400 bg-white/10 flex items-center justify-center shadow-2xl animate-pop">
+          <div className="w-36 h-36 rounded-full border-8 border-white/40 bg-white/10 flex items-center justify-center shadow-2xl animate-pop">
             <span className="text-7xl font-black text-white">{countdown}</span>
           </div>
         </div>
@@ -742,13 +742,13 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
       {step === 'QUESTION' && currentQuestion && (
         <div className="flex-1 flex flex-col justify-between p-6 max-w-6xl mx-auto w-full">
           {/* Question Text */}
-          <div className="bg-white text-gray-900 rounded-3xl p-6 text-center shadow-2xl mb-6">
+          <div className="bg-[#141416] text-[#f4f4f5] rounded-3xl p-6 text-center shadow-2xl mb-6">
             <h2 className="text-2xl md:text-4xl font-extrabold">{currentQuestion.question}</h2>
           </div>
 
           {/* Timer & Live Answer Counter */}
           <div className="flex justify-between items-center px-4 mb-6">
-            <div className="w-20 h-20 rounded-full border-6 border-[#e21b3c] bg-white text-gray-900 flex items-center justify-center font-black text-3xl shadow-xl">
+            <div className="w-20 h-20 rounded-full border-6 border-white/40 bg-[#141416] text-[#f4f4f5] flex items-center justify-center font-black text-3xl shadow-xl">
               {timeLeft}
             </div>
 
@@ -780,7 +780,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
       {/* 5. QUESTION RESULT (STATISTICS BAR CHART) */}
       {step === 'RESULT' && resultData && currentQuestion && (
         <div className="flex-1 flex flex-col justify-between p-6 max-w-6xl mx-auto w-full">
-          <div className="bg-white text-gray-900 rounded-3xl p-6 text-center shadow-2xl mb-6">
+          <div className="bg-[#141416] text-[#f4f4f5] rounded-3xl p-6 text-center shadow-2xl mb-6">
             <h2 className="text-2xl md:text-3xl font-extrabold">{currentQuestion.question}</h2>
           </div>
 
@@ -800,7 +800,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
                   <div
                     style={{ height: `${heightPct}%` }}
                     className={`w-full ${shape.bgClass} rounded-2xl flex flex-col items-center justify-between p-3 shadow-xl border-4 ${
-                      isCorrect ? 'border-amber-300 ring-4 ring-amber-300/50' : 'border-transparent opacity-85'
+                      isCorrect ? 'border-white/30 ring-4 ring-white/30' : 'border-transparent opacity-85'
                     }`}
                   >
                     <div>{isCorrect && <Check className="w-8 h-8 text-white drop-shadow-md stroke-[3]" />}</div>
@@ -815,7 +815,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
           <div className="flex justify-end">
             <button
               onClick={handleAdvance}
-              className="bg-white hover:bg-gray-100 text-[#46178f] font-black text-xl py-3 px-8 rounded-2xl shadow-2xl transition-all cursor-pointer flex items-center space-x-2"
+              className="bg-[#141416] hover:bg-[#1b1b1e] text-white font-black text-xl py-3 px-8 rounded-2xl shadow-2xl transition-all cursor-pointer flex items-center space-x-2"
             >
               <span>Lihat Leaderboard</span>
               <ArrowRight className="w-6 h-6" />
@@ -828,7 +828,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
       {step === 'LEADERBOARD' && leaderboardData && (
         <div className="flex-1 flex flex-col justify-between p-8 max-w-4xl mx-auto w-full">
           <div className="text-center mb-6">
-            <h2 className="text-4xl font-black text-amber-300 drop-shadow-md tracking-wider">PAPAN PERINGKAT</h2>
+            <h2 className="text-4xl font-black text-white drop-shadow-md tracking-wider">PAPAN PERINGKAT</h2>
             <p className="text-white/80 font-semibold mt-1">Top 10 Pemain Terbaik Sementara</p>
           </div>
 
@@ -836,23 +836,23 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
             {leaderboardData.top10.map((p) => (
               <div
                 key={p.id}
-                className="bg-white text-gray-900 rounded-2xl p-4 flex items-center justify-between shadow-xl animate-pop border-l-8 border-[#46178f]"
+                className="bg-[#141416] text-[#f4f4f5] rounded-2xl p-4 flex items-center justify-between shadow-xl animate-pop border-l-8 border-white/40"
               >
                 <div className="flex items-center space-x-4">
-                  <span className="w-9 h-9 rounded-full bg-gray-100 text-[#46178f] font-black flex items-center justify-center text-lg">
+                  <span className="w-9 h-9 rounded-full bg-[#1b1b1e] text-white font-black flex items-center justify-center text-lg">
                     {p.rank}
                   </span>
-                  <span className="text-2xl font-black text-gray-800">{p.name}</span>
+                  <span className="text-2xl font-black text-[#f4f4f5]">{p.name}</span>
                   {p.streak > 1 && (
-                    <span className="inline-flex items-center space-x-1 bg-amber-100 text-amber-800 text-xs font-black px-2 py-0.5 rounded-full">
-                      <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                    <span className="inline-flex items-center space-x-1 bg-[#1b1b1e] text-[#c6c6c6] text-xs font-black px-2 py-0.5 rounded-full">
+                      <Flame className="w-3.5 h-3.5 fill-white text-[#c6c6c6]" />
                       <span>{p.streak}</span>
                     </span>
                   )}
                 </div>
 
-                <div className="text-2xl font-black text-[#26890c]">
-                  {p.score.toLocaleString()} <span className="text-xs text-gray-400 font-bold uppercase">pts</span>
+                <div className="text-2xl font-black text-emerald-400">
+                  {p.score.toLocaleString()} <span className="text-xs text-[#6b6b73] font-bold uppercase">pts</span>
                 </div>
               </div>
             ))}
@@ -861,7 +861,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
           <div className="flex justify-end mt-6">
             <button
               onClick={handleAdvance}
-              className="bg-[#26890c] hover:bg-[#1f7309] text-white font-black text-xl py-3 px-8 rounded-2xl shadow-2xl transition-all cursor-pointer flex items-center space-x-2"
+              className="bg-white hover:bg-[#e5e5e5] text-[#0b0b0c] font-black text-xl py-3 px-8 rounded-2xl shadow-2xl transition-all cursor-pointer flex items-center space-x-2"
             >
               <span>{leaderboardData.isLastQuestion ? 'Lihat Podium Juara!' : 'Soal Berikutnya'}</span>
               <ArrowRight className="w-6 h-6" />
@@ -874,7 +874,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
       {step === 'PODIUM' && podiumData && (
         <div className="flex-1 flex flex-col justify-between items-center p-8 max-w-5xl mx-auto w-full">
           <div className="text-center mb-4">
-            <h2 className="text-5xl font-black text-amber-300 drop-shadow-md tracking-wider">
+            <h2 className="text-5xl font-black text-white drop-shadow-md tracking-wider">
               {(podiumData.winnerCount || 3) <= 3 ? 'PODIUM JUARA!' : 'DAFTAR JUARA!'}
             </h2>
             <p className="text-white/80 font-semibold mt-1">Selamat kepada para pemenang!</p>
@@ -889,10 +889,10 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
                   <span className="text-xl font-black text-white mb-2 truncate max-w-[150px]">
                     {(podiumData.winners?.[1] || podiumData.top3[1]).name}
                   </span>
-                  <span className="text-sm font-extrabold text-amber-200 mb-2">
+                  <span className="text-sm font-extrabold text-[#c6c6c6] mb-2">
                     {(podiumData.winners?.[1] || podiumData.top3[1]).score.toLocaleString()} pts
                   </span>
-                  <div className="w-full h-44 bg-gray-300 text-gray-800 rounded-t-3xl flex flex-col items-center justify-center shadow-2xl border-t-4 border-white">
+                  <div className="w-full h-44 bg-[#d4d4d4] text-[#0b0b0c] rounded-t-3xl flex flex-col items-center justify-center shadow-2xl border-t-4 border-white">
                     <span className="text-5xl font-black">2</span>
                   </div>
                 </div>
@@ -901,14 +901,14 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
               {/* 1st Place */}
               {(podiumData.winners?.[0] || podiumData.top3?.[0]) && (
                 <div className="flex-1 flex flex-col items-center animate-pop" style={{ animationDelay: '0.6s' }}>
-                  <Trophy className="w-12 h-12 text-amber-300 mb-1 drop-shadow-lg" />
+                  <Trophy className="w-12 h-12 text-white mb-1 drop-shadow-lg" />
                   <span className="text-2xl font-black text-white mb-1 truncate max-w-[180px]">
                     {(podiumData.winners?.[0] || podiumData.top3[0]).name}
                   </span>
-                  <span className="text-base font-extrabold text-amber-300 mb-2">
+                  <span className="text-base font-extrabold text-white mb-2">
                     {(podiumData.winners?.[0] || podiumData.top3[0]).score.toLocaleString()} pts
                   </span>
-                  <div className="w-full h-64 bg-amber-400 text-amber-950 rounded-t-3xl flex flex-col items-center justify-center shadow-2xl border-t-4 border-amber-200">
+                  <div className="w-full h-64 bg-white text-[#0b0b0c] rounded-t-3xl flex flex-col items-center justify-center shadow-2xl border-t-4 border-white/20">
                     <span className="text-7xl font-black">1</span>
                   </div>
                 </div>
@@ -920,10 +920,10 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
                   <span className="text-xl font-black text-white mb-2 truncate max-w-[150px]">
                     {(podiumData.winners?.[2] || podiumData.top3[2]).name}
                   </span>
-                  <span className="text-sm font-extrabold text-amber-200 mb-2">
+                  <span className="text-sm font-extrabold text-[#c6c6c6] mb-2">
                     {(podiumData.winners?.[2] || podiumData.top3[2]).score.toLocaleString()} pts
                   </span>
-                  <div className="w-full h-32 bg-amber-700 text-amber-100 rounded-t-3xl flex flex-col items-center justify-center shadow-2xl border-t-4 border-amber-600">
+                  <div className="w-full h-32 bg-[#3a3a3e] text-white rounded-t-3xl flex flex-col items-center justify-center shadow-2xl border-t-4 border-[#4a4a4e]">
                     <span className="text-4xl font-black">3</span>
                   </div>
                 </div>
@@ -938,16 +938,16 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
                     key={w.rank}
                     className="bg-white/20 backdrop-blur-md border border-white/30 rounded-2xl px-4 py-3 flex items-center space-x-3 text-white shadow-lg"
                   >
-                    <span className="w-10 h-10 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center font-black text-lg flex-shrink-0">
+                    <span className="w-10 h-10 rounded-xl bg-white text-[#0b0b0c] flex items-center justify-center font-black text-lg flex-shrink-0">
                       {w.rank}
                     </span>
                     <div className="text-left flex-1 min-w-0">
-                      <span className="text-[10px] uppercase font-black text-amber-300 block">
+                      <span className="text-[10px] uppercase font-black text-white block">
                         Juara {w.rank}
                       </span>
                       <span className="font-extrabold text-base truncate block">{w.name}</span>
                     </div>
-                    <span className="font-black text-amber-200 text-sm ml-2 flex-shrink-0">
+                    <span className="font-black text-[#c6c6c6] text-sm ml-2 flex-shrink-0">
                       {w.score.toLocaleString()} pts
                     </span>
                   </div>
@@ -962,7 +962,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
                 soundManager.stopMusic();
                 setStep('SELECT_QUIZ');
               }}
-              className="bg-white hover:bg-gray-100 text-[#46178f] font-black text-lg py-3 px-8 rounded-2xl shadow-xl transition-all cursor-pointer"
+              className="bg-[#141416] hover:bg-[#1b1b1e] text-white font-black text-lg py-3 px-8 rounded-2xl shadow-xl transition-all cursor-pointer"
             >
               Mainkan Kuis Lain
             </button>
@@ -977,30 +977,30 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
           onClick={() => setShowJoinPopup(false)}
         >
           <div
-            className="relative bg-white text-gray-900 rounded-3xl shadow-2xl w-full max-w-xl p-8 text-center animate-pop max-h-[95vh] overflow-y-auto no-scrollbar"
+            className="relative bg-[#141416] text-[#f4f4f5] rounded-3xl shadow-2xl w-full max-w-xl p-8 text-center animate-pop max-h-[95vh] overflow-y-auto no-scrollbar"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setShowJoinPopup(false)}
-              className="absolute top-4 right-4 w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute top-4 right-4 w-10 h-10 rounded-full bg-[#1b1b1e] hover:bg-[#2a2a2e] text-[#c6c6c6] flex items-center justify-center transition-colors cursor-pointer"
               title="Tutup"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <span className="text-xs font-black uppercase tracking-widest text-gray-400">Bergabung di HP</span>
-            <div className="text-2xl font-black text-[#46178f] mt-1">{window.location.host}</div>
+            <span className="text-xs font-black uppercase tracking-widest text-[#6b6b73]">Bergabung di HP</span>
+            <div className="text-2xl font-black text-white mt-1">{window.location.host}</div>
 
             <div className="mt-6 mb-6 flex justify-center">
-              <div className="bg-white p-4 rounded-3xl border-2 border-gray-200 shadow-inner">
+              <div className="bg-white p-4 rounded-3xl border-2 border-[#2a2a2e] shadow-inner">
                 <QRCodeSVG value={joinUrl} size={280} />
               </div>
             </div>
 
-            <span className="text-xs font-black uppercase tracking-widest text-gray-400 block mb-1">Game PIN</span>
-            <div className="text-7xl font-black tracking-[0.2em] font-mono text-black leading-none">{pin}</div>
-            <p className="text-xs text-gray-500 mt-4 break-all">{joinUrl}</p>
+            <span className="text-xs font-black uppercase tracking-widest text-[#6b6b73] block mb-1">Game PIN</span>
+            <div className="text-7xl font-black tracking-[0.2em] font-mono text-white leading-none">{pin}</div>
+            <p className="text-xs text-[#9a9aa2] mt-4 break-all">{joinUrl}</p>
           </div>
         </div>
       )}

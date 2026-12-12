@@ -119,24 +119,24 @@ export default function PlayerView({ initialPin = '' }) {
   };
 
   return (
-    <div className="min-h-[calc(100vh-60px)] flex flex-col justify-center items-center p-4">
+    <div className="min-h-[calc(100vh-58px)] flex flex-col justify-center items-center p-4 bg-[#0b0b0b]">
       {/* 1. ENTER PIN / NICKNAME */}
       {(step === 'ENTER_PIN' || step === 'ENTER_NAME') && (
-        <div className="w-full max-w-sm bg-white text-gray-900 rounded-3xl p-6 shadow-2xl animate-pop">
+        <div className="w-full max-w-sm bg-[#141416] text-[#f4f4f5] rounded-3xl p-6 shadow-2xl animate-pop">
           <div className="text-center mb-6">
-            <h1 className="text-3xl font-extrabold text-[#46178f] tracking-wide">Quizzly!</h1>
-            <p className="text-sm text-gray-500 font-medium mt-1">Gabung & Mainkan Kuis Bersama</p>
+            <h1 className="text-3xl font-extrabold text-white tracking-wide">Kuis</h1>
+            <p className="text-sm text-[#9a9aa2] font-medium mt-1">Gabung & Mainkan Kuis Bersama</p>
           </div>
 
           {errorMsg && (
-            <div className="bg-red-100 border border-red-400 text-red-700 px-3 py-2 rounded-xl text-center text-sm font-semibold mb-4">
+            <div className="bg-[#2a1113] border border-red-500/50 text-red-300 px-3 py-2 rounded-xl text-center text-sm font-semibold mb-4">
               {errorMsg}
             </div>
           )}
 
           <form onSubmit={handleJoin} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Game PIN</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#9a9aa2] mb-1">Game PIN</label>
               <input
                 type="text"
                 pattern="[0-9]*"
@@ -145,18 +145,18 @@ export default function PlayerView({ initialPin = '' }) {
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
                 placeholder="Contoh: 1234"
-                className="w-full text-center text-2xl font-black tracking-widest py-3 px-4 rounded-xl border-2 border-gray-200 focus:border-[#46178f] outline-none transition-all"
+                className="w-full text-center text-2xl font-black tracking-widest py-3 px-4 rounded-xl border-2 border-[#2a2a2e] focus:border-white/50 outline-none transition-all"
                 autoFocus={!pin}
               />
             </div>
 
             <div>
               <div className="flex justify-between items-center mb-1">
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">Nama / Nickname</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#9a9aa2]">Nama / Nickname</label>
                 <button
                   type="button"
                   onClick={handleRandomizeName}
-                  className="inline-flex items-center space-x-1 text-xs font-bold text-[#46178f] hover:text-[#25076b] cursor-pointer"
+                  className="inline-flex items-center space-x-1 text-xs font-bold text-white hover:text-[#c6c6c6] cursor-pointer"
                   title="Pilih nama acak lucu"
                 >
                   <Dices className="w-3.5 h-3.5" />
@@ -170,14 +170,14 @@ export default function PlayerView({ initialPin = '' }) {
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 placeholder="Ketik nama atau klik Nama Acak..."
-                className="w-full text-center text-lg font-bold py-3 px-4 rounded-xl border-2 border-gray-200 focus:border-[#46178f] outline-none transition-all"
+                className="w-full text-center text-lg font-bold py-3 px-4 rounded-xl border-2 border-[#2a2a2e] focus:border-white/50 outline-none transition-all"
                 autoFocus={!!pin}
               />
             </div>
 
             <button
               type="submit"
-              className="w-full bg-[#26890c] hover:bg-[#1f7309] active:scale-95 text-white font-extrabold text-lg py-3 rounded-xl shadow-lg transition-all cursor-pointer"
+              className="w-full bg-white hover:bg-[#e5e5e5] active:scale-95 text-[#0b0b0c] font-extrabold text-lg py-3 rounded-xl shadow-lg transition-all cursor-pointer"
             >
               Masuk Permainan
             </button>
@@ -188,11 +188,11 @@ export default function PlayerView({ initialPin = '' }) {
       {/* 2. LOBBY WAITING SCREEN */}
       {step === 'LOBBY' && (
         <div className="text-center max-w-sm bg-white/10 backdrop-blur-md p-8 rounded-3xl border border-white/20 animate-pop">
-          <div className="w-20 h-20 bg-white text-[#46178f] rounded-full flex items-center justify-center font-black text-3xl mx-auto shadow-xl mb-4">
+          <div className="w-20 h-20 bg-[#141416] text-white rounded-full flex items-center justify-center font-black text-3xl mx-auto shadow-xl mb-4">
             {nickname.charAt(0).toUpperCase()}
           </div>
           <h2 className="text-2xl font-black text-white">Kamu Sudah Masuk!</h2>
-          <p className="text-lg font-bold text-amber-300 mt-1">{nickname}</p>
+          <p className="text-lg font-bold text-white mt-1">{nickname}</p>
           <div className="mt-6 flex items-center justify-center space-x-2 text-white/80 text-sm">
             <span className="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-ping"></span>
             <span>Lihat namamu di layar proyektor host...</span>
@@ -204,7 +204,7 @@ export default function PlayerView({ initialPin = '' }) {
       {step === 'GET_READY' && (
         <div className="text-center animate-pop">
           <p className="text-lg font-extrabold text-white/80 uppercase tracking-widest mb-2">Bersiaplah!</p>
-          <div className="w-32 h-32 rounded-full border-8 border-amber-400 bg-white/10 flex items-center justify-center mx-auto shadow-2xl">
+          <div className="w-32 h-32 rounded-full border-8 border-white/40 bg-white/10 flex items-center justify-center mx-auto shadow-2xl">
             <span className="text-6xl font-black text-white">{countdown}</span>
           </div>
         </div>
@@ -265,7 +265,7 @@ export default function PlayerView({ initialPin = '' }) {
           </h2>
 
           <div className="my-6 bg-black/20 rounded-2xl p-4 space-y-2">
-            <div className="text-4xl font-extrabold text-amber-300">
+            <div className="text-4xl font-extrabold text-white">
               +{roundResult.pointsEarned.toLocaleString()}
             </div>
             <p className="text-xs uppercase tracking-wider font-bold text-white/80">Poin Diperoleh</p>
@@ -273,7 +273,7 @@ export default function PlayerView({ initialPin = '' }) {
             <div className="pt-2 border-t border-white/20 flex justify-around text-sm font-bold">
               <div>
                 <span>Total: </span>
-                <span className="text-amber-200">{roundResult.totalScore.toLocaleString()}</span>
+                <span className="text-[#c6c6c6]">{roundResult.totalScore.toLocaleString()}</span>
               </div>
               <div>
                 <span>Peringkat: </span>
@@ -283,8 +283,8 @@ export default function PlayerView({ initialPin = '' }) {
           </div>
 
           {roundResult.streak > 1 && (
-            <div className="inline-flex items-center space-x-1 bg-amber-400 text-amber-950 font-black px-4 py-1.5 rounded-full text-sm shadow-md animate-bounce">
-              <Flame className="w-4 h-4 fill-amber-950" />
+            <div className="inline-flex items-center space-x-1 bg-white text-[#0b0b0c] font-black px-4 py-1.5 rounded-full text-sm shadow-md animate-bounce">
+              <Flame className="w-4 h-4 fill-black" />
               <span>{roundResult.streak} Jawaban Benar Beruntun!</span>
             </div>
           )}
@@ -295,13 +295,13 @@ export default function PlayerView({ initialPin = '' }) {
 
       {/* 7. PODIUM FINAL */}
       {step === 'PODIUM' && finalPodium && (
-        <div className="w-full max-w-sm bg-white text-gray-900 rounded-3xl p-8 text-center shadow-2xl animate-pop">
-          <div className="w-20 h-20 bg-amber-400 text-amber-950 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+        <div className="w-full max-w-sm bg-[#141416] text-[#f4f4f5] rounded-3xl p-8 text-center shadow-2xl animate-pop">
+          <div className="w-20 h-20 bg-white text-[#0b0b0c] rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
             <Trophy className="w-10 h-10" />
           </div>
 
-          <h2 className="text-2xl font-black text-[#46178f]">Game Selesai!</h2>
-          <p className="text-gray-600 font-bold mt-1 text-sm">
+          <h2 className="text-2xl font-black text-white">Game Selesai!</h2>
+          <p className="text-[#c6c6c6] font-bold mt-1 text-sm">
             {finalPodium.isWinner ? `🎉 Selamat! Kamu Juara ${finalPodium.rank}!` : 'Kamu finis di peringkat:'}
           </p>
 
@@ -309,11 +309,11 @@ export default function PlayerView({ initialPin = '' }) {
             #{finalPodium.rank}
           </div>
 
-          <div className="bg-gray-100 rounded-2xl p-4 font-bold text-gray-700">
-            Total Skor: <span className="text-[#26890c] text-xl font-extrabold">{finalPodium.totalScore.toLocaleString()}</span>
+          <div className="bg-[#1b1b1e] rounded-2xl p-4 font-bold text-[#e5e5e5]">
+            Total Skor: <span className="text-emerald-400 text-xl font-extrabold">{finalPodium.totalScore.toLocaleString()}</span>
           </div>
 
-          <p className="text-xs text-gray-400 mt-6">Terima kasih sudah bermain di Quizzly! 🎉</p>
+          <p className="text-xs text-[#6b6b73] mt-6">Terima kasih sudah bermain di Kuis PAT 2026! 🎉</p>
         </div>
       )}
     </div>

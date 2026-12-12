@@ -19,6 +19,23 @@ export default function App() {
 
   const refreshQuizList = () => setQuizRefreshToken((token) => token + 1);
 
+  // Terdeteksi saat dibuka sebagai iframe di pat2026 (seperti app Instan).
+  const [isEmbedded] = useState(() => {
+    try {
+      return window.self !== window.top;
+    } catch (e) {
+      return true;
+    }
+  });
+
+  const handleEmbeddedClose = () => {
+    try {
+      window.parent.postMessage({ type: 'pat-quiz:close' }, '*');
+    } catch (e) {
+      /* iframe sudah tidak ada */
+    }
+  };
+
   // Admin login modal state
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
@@ -91,85 +108,101 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#46178f] text-white flex flex-col font-sans">
-      {/* GLOBAL NAVIGATION HEADER */}
-      <header className="h-[60px] bg-black/30 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-4 sm:px-8 z-50">
+    <div className="min-h-screen bg-[#0b0b0b] text-[#f4f4f5] flex flex-col font-sans">
+      {/* TOPBAR ala PAT 2026 */}
+      <header className="h-[58px] shrink-0 sticky top-0 z-50 bg-[#0b0b0b]/85 backdrop-blur-xl border-b border-[#2a2a2e] flex items-center justify-between gap-2 px-3 sm:px-6">
         <div
           onClick={() => {
             if (isAdminLoggedIn) refreshQuizList();
             setMode(isAdminLoggedIn ? 'host' : 'play');
           }}
-          className="flex items-center space-x-2 cursor-pointer select-none"
+          className="flex items-center gap-2.5 cursor-pointer select-none min-w-0"
         >
-          <span className="text-2xl font-black tracking-tight text-white drop-shadow">
-            Quizz<span className="text-amber-300">ly</span>!
+          <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-white/40" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,0.35)]" />
           </span>
+          <div className="leading-none min-w-0">
+            <span className="block text-[17px] font-extrabold tracking-tight text-white">Kuis</span>
+            <span className="block text-[9px] font-bold uppercase tracking-[0.18em] text-[#9a9aa2] mt-0.5">PAT 2026</span>
+          </div>
         </div>
 
-        {/* RIGHT SIDE: Admin Controls or Lock Button */}
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {isAdminLoggedIn ? (
-            <div className="flex items-center space-x-2">
-              {/* Mode Selector Tabs (Visible ONLY for Admin) */}
-              <nav className="flex items-center space-x-1 sm:space-x-1.5 bg-white/10 p-1 rounded-2xl border border-white/15">
-                <button
-                  onClick={handleSelectHost}
-                  className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
-                    mode === 'host'
-                      ? 'bg-white text-[#46178f] shadow-md'
-                      : 'text-white/80 hover:text-white hover:bg-white/10'
-                  }`}
-                >
-                  <Monitor className="w-4 h-4" />
-                  <span>Host Layar</span>
-                </button>
-
-                <button
-                  onClick={handleStartCreate}
-                  className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
-                    mode === 'create'
-                      ? 'bg-white text-[#46178f] shadow-md'
-                      : 'text-white/80 hover:text-white hover:bg-white/10'
-                  }`}
-                >
-                  <PlusCircle className="w-4 h-4" />
-                  <span>{editingQuiz ? 'Edit Kuis' : 'Buat Kuis'}</span>
-                </button>
-
-                <button
-                  onClick={() => setMode('history')}
-                  className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
-                    mode === 'history'
-                      ? 'bg-white text-[#46178f] shadow-md'
-                      : 'text-white/80 hover:text-white hover:bg-white/10'
-                  }`}
-                >
-                  <History className="w-4 h-4" />
-                  <span>Riwayat</span>
-                </button>
-              </nav>
-
-              {/* Logout Button */}
+            <nav className="flex items-center gap-0.5 sm:gap-1 bg-[#141416] p-1 rounded-2xl border border-[#2a2a2e]">
               <button
-                onClick={handleAdminLogout}
-                className="flex items-center space-x-1.5 bg-red-500/80 hover:bg-red-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-md"
-                title="Keluar dari mode Admin"
+                onClick={handleSelectHost}
+                className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl font-bold text-[11px] sm:text-xs transition-all cursor-pointer ${
+                  mode === 'host'
+                    ? 'bg-white text-[#0b0b0b] shadow-sm'
+                    : 'text-[#9a9aa2] hover:text-white hover:bg-[#1b1b1e]'
+                }`}
+                aria-label="Layar Host"
               >
-                <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">Keluar Admin</span>
+                <Monitor className="w-3.5 h-3.5" />
+                <span className="inline">Host</span>
               </button>
-            </div>
+
+              <button
+                onClick={handleStartCreate}
+                className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl font-bold text-[11px] sm:text-xs transition-all cursor-pointer ${
+                  mode === 'create'
+                    ? 'bg-white text-[#0b0b0b] shadow-sm'
+                    : 'text-[#9a9aa2] hover:text-white hover:bg-[#1b1b1e]'
+                }`}
+                aria-label={editingQuiz ? 'Edit Kuis' : 'Buat Kuis'}
+              >
+                <PlusCircle className="w-3.5 h-3.5" />
+                <span>{editingQuiz ? 'Edit' : 'Buat'}</span>
+              </button>
+
+              <button
+                onClick={() => setMode('history')}
+                className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl font-bold text-[11px] sm:text-xs transition-all cursor-pointer ${
+                  mode === 'history'
+                    ? 'bg-white text-[#0b0b0b] shadow-sm'
+                    : 'text-[#9a9aa2] hover:text-white hover:bg-[#1b1b1e]'
+                }`}
+                aria-label="Riwayat"
+              >
+                <History className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Riwayat</span>
+              </button>
+            </nav>
           ) : (
-            /* Lock Button for Public Visitors (Click to Open Admin Login) */
             <button
               onClick={() => {
                 setLoginError('');
                 setShowLoginModal(true);
               }}
-              className="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-all cursor-pointer border border-white/15 shadow-sm flex items-center space-x-1.5"
+              className="w-9 h-9 rounded-full bg-[#1b1b1e] hover:bg-[#2a2a2e] text-[#f4f4f5] transition-colors cursor-pointer border border-[#2a2a2e] flex items-center justify-center"
               title="Akses Admin (Host & Pembuat Kuis)"
+              aria-label="Akses Admin"
             >
-              <Lock className="w-5 h-5 text-amber-300" />
+              <Lock className="w-4 h-4" />
+            </button>
+          )}
+
+          {isAdminLoggedIn && (
+            <button
+              onClick={handleAdminLogout}
+              className="w-9 h-9 rounded-full bg-[#1b1b1e] hover:bg-[#2a2a2e] text-[#9a9aa2] hover:text-white transition-colors cursor-pointer border border-[#2a2a2e] flex items-center justify-center"
+              title="Keluar dari mode Admin"
+              aria-label="Keluar dari mode Admin"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          )}
+
+          {isEmbedded && (
+            <button
+              onClick={handleEmbeddedClose}
+              className="w-9 h-9 rounded-full bg-[#1b1b1e] hover:bg-[#2a2a2e] text-[#f4f4f5] transition-colors cursor-pointer border border-[#2a2a2e] flex items-center justify-center"
+              title="Tutup dan kembali ke PAT 2026"
+              aria-label="Tutup Kuis"
+            >
+              <X className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -178,37 +211,37 @@ export default function App() {
       {/* ADMIN LOGIN MODAL */}
       {showLoginModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-pop">
-          <div className="bg-white text-gray-900 w-full max-w-sm rounded-3xl p-6 shadow-2xl relative border-2 border-purple-100">
+          <div className="bg-[#141416] text-[#f4f4f5] w-full max-w-sm rounded-3xl p-6 shadow-2xl relative border-2 border-[#2a2a2e]">
             <button
               onClick={() => {
                 setShowLoginModal(false);
                 setAdminPasswordInput('');
                 setLoginError('');
               }}
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+              className="absolute top-4 right-4 text-[#6b6b73] hover:text-[#e5e5e5] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="text-center mb-5">
-              <div className="w-14 h-14 bg-purple-100 text-[#46178f] rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
+              <div className="w-14 h-14 bg-[#1b1b1e] text-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
                 <KeyRound className="w-7 h-7" />
               </div>
-              <h2 className="text-2xl font-black text-[#46178f]">Akses Admin</h2>
-              <p className="text-xs text-gray-500 font-medium mt-1">
+              <h2 className="text-2xl font-black text-white">Akses Admin</h2>
+              <p className="text-xs text-[#9a9aa2] font-medium mt-1">
                 Masukkan password untuk membuka Layar Host dan Pembuat Kuis.
               </p>
             </div>
 
             {loginError && (
-              <div className="bg-red-50 border border-red-300 text-red-600 px-3 py-2 rounded-xl text-center text-xs font-bold mb-4 animate-shake">
+              <div className="bg-[#2a1113] border border-red-500/40 text-red-300 px-3 py-2 rounded-xl text-center text-xs font-bold mb-4 animate-shake">
                 {loginError}
               </div>
             )}
 
             <form onSubmit={handleAdminLoginSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#9a9aa2] mb-1">
                   Password Admin
                 </label>
                 <input
@@ -218,13 +251,13 @@ export default function App() {
                   value={adminPasswordInput}
                   onChange={(e) => setAdminPasswordInput(e.target.value)}
                   placeholder="Masukkan password..."
-                  className="w-full text-center text-lg font-bold py-2.5 px-4 rounded-xl border-2 border-gray-200 focus:border-[#46178f] outline-none transition-all"
+                  className="w-full text-center text-lg font-bold py-2.5 px-4 rounded-xl bg-[#1b1b1e] border-2 border-[#2a2a2e] focus:border-white/50 outline-none transition-all"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full bg-[#46178f] hover:bg-[#320e6b] active:scale-95 text-white font-extrabold py-3 rounded-xl shadow-lg transition-all cursor-pointer text-sm"
+                className="w-full bg-white hover:bg-[#e5e5e5] active:scale-95 text-[#0b0b0c] font-extrabold py-3 rounded-xl shadow-lg transition-all cursor-pointer text-sm"
               >
                 Masuk sebagai Admin
               </button>

@@ -139,16 +139,16 @@ export default function HistoryView() {
   };
 
   return (
-    <div className="flex-1 max-w-4xl mx-auto w-full p-4 sm:p-6 text-gray-900">
-      <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-purple-100">
+    <div className="flex-1 max-w-4xl mx-auto w-full p-4 sm:p-6 text-[#f4f4f5]">
+      <div className="bg-[#141416] rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-[#2a2a2e]">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-5 mb-6">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-[#46178f] flex items-center space-x-2">
-              <Trophy className="w-7 h-7 text-amber-500 inline-block mr-1" />
+            <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center space-x-2">
+              <Trophy className="w-7 h-7 text-[#c6c6c6] inline-block mr-1" />
               <span>Riwayat Permainan</span>
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 font-medium mt-1">
+            <p className="text-xs sm:text-sm text-[#9a9aa2] font-medium mt-1">
               Dikelompokkan berdasarkan Judul Kuis & setiap sesi 1x main.
             </p>
           </div>
@@ -156,7 +156,7 @@ export default function HistoryView() {
           <div className="flex items-center space-x-2 self-start sm:self-auto">
             <button
               onClick={fetchHistory}
-              className="p-2 text-gray-500 hover:text-[#46178f] hover:bg-purple-50 rounded-xl transition-all cursor-pointer"
+              className="p-2 text-[#9a9aa2] hover:text-white hover:bg-[#141416] rounded-xl transition-all cursor-pointer"
               title="Refresh Data"
             >
               <RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
@@ -165,7 +165,7 @@ export default function HistoryView() {
             {historyList.length > 0 && (
               <button
                 onClick={() => setConfirmClearAll(true)}
-                className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 font-bold rounded-xl text-xs sm:text-sm transition-all cursor-pointer flex items-center space-x-1"
+                className="px-3 py-1.5 bg-[#2a1113] hover:bg-[#2a1113] text-red-300 font-bold rounded-xl text-xs sm:text-sm transition-all cursor-pointer flex items-center space-x-1"
               >
                 <Trash2 className="w-4 h-4" />
                 <span>Hapus Semua</span>
@@ -177,16 +177,16 @@ export default function HistoryView() {
         {/* Modal Confirm Clear All */}
         {confirmClearAll && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl border-2 border-red-200">
+            <div className="bg-[#141416] rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl border-2 border-red-500/30">
               <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
-              <h3 className="text-lg font-black text-gray-800">Hapus Semua Riwayat?</h3>
-              <p className="text-xs text-gray-500 mt-1 mb-5">
+              <h3 className="text-lg font-black text-[#f4f4f5]">Hapus Semua Riwayat?</h3>
+              <p className="text-xs text-[#9a9aa2] mt-1 mb-5">
                 Semua data skor dari semua kuis akan dihapus permanen.
               </p>
               <div className="flex space-x-2">
                 <button
                   onClick={() => setConfirmClearAll(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-gray-300 font-bold text-gray-600 hover:bg-gray-100 text-xs"
+                  className="flex-1 py-2.5 rounded-xl border border-[#3a3a3e] font-bold text-[#c6c6c6] hover:bg-[#1b1b1e] text-xs"
                 >
                   Batal
                 </button>
@@ -203,18 +203,18 @@ export default function HistoryView() {
 
         {/* Loading state */}
         {loading && historyList.length === 0 ? (
-          <div className="py-16 text-center text-gray-400">
-            <div className="w-10 h-10 border-4 border-[#46178f] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+          <div className="py-16 text-center text-[#6b6b73]">
+            <div className="w-10 h-10 border-4 border-white/40 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
             <p className="font-semibold text-sm">Memuat riwayat permainan...</p>
           </div>
         ) : quizGroups.length === 0 ? (
           /* Empty state */
-          <div className="py-16 text-center text-gray-400">
-            <div className="w-16 h-16 bg-purple-50 text-purple-300 rounded-3xl flex items-center justify-center mx-auto mb-4">
+          <div className="py-16 text-center text-[#6b6b73]">
+            <div className="w-16 h-16 bg-[#141416] text-[#9a9aa2] rounded-3xl flex items-center justify-center mx-auto mb-4">
               <Trophy className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-bold text-gray-700">Belum Ada Riwayat</h3>
-            <p className="text-xs text-gray-500 max-w-xs mx-auto mt-1">
+            <h3 className="text-lg font-bold text-[#e5e5e5]">Belum Ada Riwayat</h3>
+            <p className="text-xs text-[#9a9aa2] max-w-xs mx-auto mt-1">
               Mainkan salah satu kuis sampai selesai (layar Podium), maka hasil skor akan otomatis tersimpan rapi per judul kuis di sini.
             </p>
           </div>
@@ -231,40 +231,40 @@ export default function HistoryView() {
                   key={group.key}
                   className={`border-2 rounded-2xl transition-all overflow-hidden ${
                     isGroupOpen
-                      ? 'border-[#46178f] bg-purple-50/20 shadow-md'
-                      : 'border-gray-200 hover:border-gray-300 bg-white'
+                      ? 'border-white/40 bg-[#141416]/20 shadow-md'
+                      : 'border-[#2a2a2e] hover:border-[#3a3a3e] bg-[#141416]'
                   }`}
                 >
                   {/* Quiz Header Bar (Click to Open / Close) */}
                   <div
                     onClick={() => setExpandedQuizKey(isGroupOpen ? null : group.key)}
-                    className="p-4 sm:p-5 flex items-center justify-between cursor-pointer select-none bg-white hover:bg-gray-50 transition-colors"
+                    className="p-4 sm:p-5 flex items-center justify-between cursor-pointer select-none bg-[#141416] hover:bg-[#101012] transition-colors"
                   >
                     <div className="flex items-center space-x-3 sm:space-x-4 min-w-0">
                       <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 transition-colors ${
-                        isGroupOpen ? 'bg-[#46178f] text-white shadow-md' : 'bg-purple-100 text-[#46178f]'
+                        isGroupOpen ? 'bg-[#0b0b0c] text-white shadow-md' : 'bg-[#1b1b1e] text-white'
                       }`}>
                         {isGroupOpen ? <FolderOpen className="w-6 h-6" /> : <Folder className="w-6 h-6" />}
                       </div>
 
                       <div className="min-w-0">
                         <div className="flex items-center space-x-2">
-                          <h2 className="text-lg sm:text-xl font-extrabold text-gray-800 truncate">
+                          <h2 className="text-lg sm:text-xl font-extrabold text-[#f4f4f5] truncate">
                             {group.quizTitle}
                           </h2>
-                          <span className="bg-[#46178f]/10 text-[#46178f] text-[11px] font-black px-2 py-0.5 rounded-full whitespace-nowrap">
+                          <span className="bg-white/10 text-white text-[11px] font-black px-2 py-0.5 rounded-full whitespace-nowrap">
                             {totalSessions}x Main
                           </span>
                         </div>
 
-                        <div className="flex items-center space-x-3 text-xs text-gray-500 mt-1">
+                        <div className="flex items-center space-x-3 text-xs text-[#9a9aa2] mt-1">
                           <span className="flex items-center space-x-1">
-                            <Clock className="w-3.5 h-3.5 text-purple-600" />
+                            <Clock className="w-3.5 h-3.5 text-[#c6c6c6]" />
                             <span>Terakhir: {formatDate(latestDate)}</span>
                           </span>
                           <span className="hidden sm:inline-block">•</span>
                           <span className="hidden sm:flex items-center space-x-1">
-                            <HelpCircle className="w-3.5 h-3.5 text-gray-400" />
+                            <HelpCircle className="w-3.5 h-3.5 text-[#6b6b73]" />
                             <span>{group.totalQuestions} Soal</span>
                           </span>
                         </div>
@@ -272,10 +272,10 @@ export default function HistoryView() {
                     </div>
 
                     <div className="flex items-center space-x-2 ml-2">
-                      <span className="text-xs font-bold text-gray-400 hidden sm:inline">
+                      <span className="text-xs font-bold text-[#6b6b73] hidden sm:inline">
                         {isGroupOpen ? 'Tutup Sesi' : 'Buka Riwayat'}
                       </span>
-                      <div className={`p-1.5 rounded-xl text-gray-400 hover:text-gray-700 transition-transform ${isGroupOpen ? 'rotate-180 text-[#46178f]' : ''}`}>
+                      <div className={`p-1.5 rounded-xl text-[#6b6b73] hover:text-[#e5e5e5] transition-transform ${isGroupOpen ? 'rotate-180 text-white' : ''}`}>
                         <ChevronDown className="w-5 h-5" />
                       </div>
                     </div>
@@ -283,16 +283,16 @@ export default function HistoryView() {
 
                   {/* SESSIONS LIST UNDER THIS QUIZ */}
                   {isGroupOpen && (
-                    <div className="p-4 sm:p-5 pt-2 border-t border-purple-100 bg-gray-50/50 space-y-4">
+                    <div className="p-4 sm:p-5 pt-2 border-t border-[#2a2a2e] bg-[#101012]/50 space-y-4">
                       {/* Sub-header info */}
-                      <div className="flex justify-between items-center text-xs text-gray-500 pb-1">
-                        <span className="font-extrabold uppercase tracking-wider text-purple-900">
+                      <div className="flex justify-between items-center text-xs text-[#9a9aa2] pb-1">
+                        <span className="font-extrabold uppercase tracking-wider text-[#f4f4f5]">
                           Daftar Sesi Permainan ({totalSessions}):
                         </span>
 
                         {confirmDeleteQuizGroup === group.key ? (
-                          <div className="flex items-center space-x-1.5 bg-red-100 px-2 py-1 rounded-xl">
-                            <span className="text-[11px] font-bold text-red-700">Hapus semua sesi kuis ini?</span>
+                          <div className="flex items-center space-x-1.5 bg-[#2a1113] px-2 py-1 rounded-xl">
+                            <span className="text-[11px] font-bold text-red-300">Hapus semua sesi kuis ini?</span>
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -307,7 +307,7 @@ export default function HistoryView() {
                                 e.stopPropagation();
                                 setConfirmDeleteQuizGroup(null);
                               }}
-                              className="text-gray-600 text-[11px] font-medium hover:underline"
+                              className="text-[#c6c6c6] text-[11px] font-medium hover:underline"
                             >
                               Batal
                             </button>
@@ -318,7 +318,7 @@ export default function HistoryView() {
                               e.stopPropagation();
                               setConfirmDeleteQuizGroup(group.key);
                             }}
-                            className="text-red-500 hover:text-red-700 font-bold hover:underline cursor-pointer flex items-center space-x-1"
+                            className="text-red-500 hover:text-red-300 font-bold hover:underline cursor-pointer flex items-center space-x-1"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>Hapus Riwayat Kuis Ini</span>
@@ -337,32 +337,32 @@ export default function HistoryView() {
                         return (
                           <div
                             key={session.id}
-                            className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-xs transition-all hover:shadow-md"
+                            className="bg-[#141416] rounded-2xl border border-[#2a2a2e] p-4 sm:p-5 shadow-xs transition-all hover:shadow-md"
                           >
                             {/* Session header */}
                             <div className="flex justify-between items-start gap-2 mb-3">
                               <div className="flex items-center space-x-2">
-                                <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 font-black text-xs flex items-center justify-center">
+                                <div className="w-8 h-8 rounded-xl bg-[#1b1b1e] text-[#c6c6c6] font-black text-xs flex items-center justify-center">
                                   #{sessionNumber}
                                 </div>
                                 <div>
                                   <div className="flex items-center space-x-2">
-                                    <span className="font-extrabold text-sm sm:text-base text-gray-800">
+                                    <span className="font-extrabold text-sm sm:text-base text-[#f4f4f5]">
                                       Main ke-{sessionNumber}
                                     </span>
                                     {idx === 0 && (
-                                      <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                      <span className="bg-[#0d2b21] text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full">
                                         Terbaru
                                       </span>
                                     )}
                                   </div>
-                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500 mt-0.5">
+                                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#9a9aa2] mt-0.5">
                                     <span className="flex items-center gap-1 font-medium">
-                                      <Calendar className="w-3.5 h-3.5 text-purple-600" />
+                                      <Calendar className="w-3.5 h-3.5 text-[#c6c6c6]" />
                                       {formatDate(session.playedAt)}
                                     </span>
                                     <span className="flex items-center gap-1 font-medium">
-                                      <Users className="w-3.5 h-3.5 text-blue-600" />
+                                      <Users className="w-3.5 h-3.5 text-[#93c5fd]" />
                                       {session.totalPlayers} Peserta
                                     </span>
                                   </div>
@@ -372,8 +372,8 @@ export default function HistoryView() {
                               {/* Delete session button */}
                               <div>
                                 {confirmDeleteId === session.id ? (
-                                  <div className="flex items-center space-x-1.5 bg-red-50 p-1 rounded-xl">
-                                    <span className="text-[11px] font-bold text-red-600 px-1">Hapus?</span>
+                                  <div className="flex items-center space-x-1.5 bg-[#2a1113] p-1 rounded-xl">
+                                    <span className="text-[11px] font-bold text-red-300 px-1">Hapus?</span>
                                     <button
                                       onClick={() => handleDeleteItem(session.id)}
                                       className="bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold px-2 py-0.5 rounded-lg"
@@ -382,7 +382,7 @@ export default function HistoryView() {
                                     </button>
                                     <button
                                       onClick={() => setConfirmDeleteId(null)}
-                                      className="text-gray-600 text-[11px] px-1 font-medium hover:underline"
+                                      className="text-[#c6c6c6] text-[11px] px-1 font-medium hover:underline"
                                     >
                                       Batal
                                     </button>
@@ -390,7 +390,7 @@ export default function HistoryView() {
                                 ) : (
                                   <button
                                     onClick={() => setConfirmDeleteId(session.id)}
-                                    className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
+                                    className="p-1.5 text-[#6b6b73] hover:text-red-500 hover:bg-[#2a1113] rounded-xl transition-colors cursor-pointer"
                                     title="Hapus sesi ini"
                                   >
                                     <Trash2 className="w-4 h-4" />
@@ -401,30 +401,30 @@ export default function HistoryView() {
 
                             {/* Podium Badges for this session (Dynamic based on winnerCount) */}
                             {session.podium && session.podium.length > 0 && (
-                              <div className="flex flex-wrap gap-2 p-3 bg-purple-50/40 rounded-xl border border-purple-100 mb-3 text-xs">
+                              <div className="flex flex-wrap gap-2 p-3 bg-[#141416]/40 rounded-xl border border-[#2a2a2e] mb-3 text-xs">
                                 {session.podium.map((winner) => (
                                   <div
                                     key={winner.rank}
                                     className={`flex-1 min-w-[140px] flex items-center space-x-2 p-2 rounded-lg border ${
                                       winner.rank === 1
-                                        ? 'bg-amber-50/90 border-amber-300'
+                                        ? 'bg-[#141416]/95 border-white/30'
                                         : winner.rank === 2
-                                        ? 'bg-slate-50/90 border-slate-300'
+                                        ? 'bg-[#141416]/95 border-[#3a3a3e]'
                                         : winner.rank === 3
-                                        ? 'bg-amber-900/10 border-amber-800/20'
-                                        : 'bg-white border-purple-200'
+                                        ? 'bg-black/30 border-white/10'
+                                        : 'bg-[#141416] border-[#2a2a2e]'
                                     }`}
                                   >
                                     <span className="text-xl">
                                       {winner.rank === 1 ? '🥇' : winner.rank === 2 ? '🥈' : winner.rank === 3 ? '🥉' : '🏅'}
                                     </span>
                                     <div className="min-w-0 flex-1">
-                                      <div className="text-[9px] font-black uppercase tracking-wider text-purple-900">
+                                      <div className="text-[9px] font-black uppercase tracking-wider text-[#f4f4f5]">
                                         Juara {winner.rank}
                                       </div>
-                                      <div className="font-extrabold text-gray-800 truncate">{winner.name}</div>
+                                      <div className="font-extrabold text-[#f4f4f5] truncate">{winner.name}</div>
                                     </div>
-                                    <div className="font-black text-[#46178f] text-xs">
+                                    <div className="font-black text-white text-xs">
                                       {winner.score.toLocaleString()} pts
                                     </div>
                                   </div>
@@ -435,7 +435,7 @@ export default function HistoryView() {
                             {/* Toggle Table for All Participants */}
                             <button
                               onClick={() => setExpandedSessionId(isTableOpen ? null : session.id)}
-                              className="w-full flex items-center justify-between text-xs font-bold text-[#46178f] hover:bg-purple-50/80 p-2 rounded-xl transition-all cursor-pointer"
+                              className="w-full flex items-center justify-between text-xs font-bold text-white hover:bg-[#141416]/80 p-2 rounded-xl transition-all cursor-pointer"
                             >
                               <span>
                                 {isTableOpen ? 'Tutup Daftar Peserta' : `Lihat Semua Nilai Peserta (${session.leaderboard?.length || 0} orang)`}
@@ -445,31 +445,31 @@ export default function HistoryView() {
 
                             {/* Full Leaderboard Table */}
                             {isTableOpen && (
-                              <div className="mt-3 pt-3 border-t border-gray-100 overflow-x-auto">
+                              <div className="mt-3 pt-3 border-t border-[#232326] overflow-x-auto">
                                 <table className="w-full text-left text-xs">
                                   <thead>
-                                    <tr className="border-b border-gray-200 text-gray-500 uppercase text-[10px] tracking-wider">
+                                    <tr className="border-b border-[#2a2a2e] text-[#9a9aa2] uppercase text-[10px] tracking-wider">
                                       <th className="py-2 px-3 w-12 text-center">Rank</th>
                                       <th className="py-2 px-3">Nama Pemain</th>
                                       <th className="py-2 px-3 text-right">Skor Akhir</th>
                                     </tr>
                                   </thead>
-                                  <tbody className="divide-y divide-gray-100">
+                                  <tbody className="divide-y divide-[#232326]">
                                     {session.leaderboard && session.leaderboard.length > 0 ? (
                                       session.leaderboard.map((p, pIdx) => (
-                                        <tr key={pIdx} className={pIdx < 3 ? 'bg-amber-50/40 font-semibold' : ''}>
-                                          <td className="py-2 px-3 text-center font-bold text-gray-500">
+                                        <tr key={pIdx} className={pIdx < 3 ? 'bg-[#141416]/40 font-semibold' : ''}>
+                                          <td className="py-2 px-3 text-center font-bold text-[#9a9aa2]">
                                             {p.rank === 1 ? '🥇 1' : p.rank === 2 ? '🥈 2' : p.rank === 3 ? '🥉 3' : `#${p.rank}`}
                                           </td>
-                                          <td className="py-2 px-3 font-bold text-gray-800">{p.name}</td>
-                                          <td className="py-2 px-3 text-right font-black text-[#46178f]">
+                                          <td className="py-2 px-3 font-bold text-[#f4f4f5]">{p.name}</td>
+                                          <td className="py-2 px-3 text-right font-black text-white">
                                             {p.score.toLocaleString()} pts
                                           </td>
                                         </tr>
                                       ))
                                     ) : (
                                       <tr>
-                                        <td colSpan="3" className="py-3 text-center text-gray-400">
+                                        <td colSpan="3" className="py-3 text-center text-[#6b6b73]">
                                           Tidak ada data peserta.
                                         </td>
                                       </tr>
