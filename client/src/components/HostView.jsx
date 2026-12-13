@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { socket } from '../services/socket';
 import { soundManager } from '../services/audio';
+import { notifyPatPodium } from '../services/patBridge';
 import { ANSWER_SHAPES, LOBBY_TRACKS } from '../constants/theme';
 import { QRCodeSVG } from 'qrcode.react';
 import confetti from 'canvas-confetti';
@@ -122,6 +123,10 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
       setLeaderboardData(data.leaderboard || null);
       setPodiumData(data.podium || null);
       setShowJoinPopup(false);
+      // Lanjut/refresh saat sudah di podium: laporkan juga ke PAT.
+      if (data.state === 'PODIUM' && data.podium) {
+        notifyPatPodium(data.pin, data.podium, data.quizTitle);
+      }
 
       if (data.question) {
         setCurrentQuestion({
@@ -253,6 +258,8 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
       soundManager.playMusic('podium', '/audio/podium.mp3', false);
       setPodiumData(data);
       setStep('PODIUM');
+      // Kirim hasil ke PAT bila kuis dibuka di dalam iframe-nya.
+      notifyPatPodium(data.pin, data, data.quizTitle);
 
       try {
         confetti({

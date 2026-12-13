@@ -464,6 +464,8 @@ export class RoomManager {
     }));
 
     this.io.to(`host:${pin}`).emit('game:podium', {
+      pin,
+      quizTitle: (room.quiz && room.quiz.title) || '',
       winnerCount,
       winners,
       top3: winners.slice(0, 3), // backward compatibility
