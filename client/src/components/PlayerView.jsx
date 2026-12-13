@@ -4,9 +4,18 @@ import { ANSWER_SHAPES, generateRandomNickname } from '../constants/theme';
 import { CheckCircle2, XCircle, Flame, Trophy, Dices } from 'lucide-react';
 
 export default function PlayerView({ initialPin = '' }) {
+  // Nama grup dari PAT (mis. "Grup 3") dibawa lewat ?name=... saat kuis dibuka
+  // di dalam PAT. Tetap bisa diedit peserta.
+  const patName = (() => {
+    try {
+      return (new URLSearchParams(window.location.search).get('name') || '').trim().slice(0, 24);
+    } catch (e) {
+      return '';
+    }
+  })();
   const [step, setStep] = useState(initialPin ? 'ENTER_NAME' : 'ENTER_PIN');
   const [pin, setPin] = useState(initialPin);
-  const [nickname, setNickname] = useState('');
+  const [nickname, setNickname] = useState(patName);
   const [errorMsg, setErrorMsg] = useState('');
   const [countdown, setCountdown] = useState(5);
   const [optionsCount, setOptionsCount] = useState(4);
@@ -37,7 +46,7 @@ export default function PlayerView({ initialPin = '' }) {
       alert(message || 'Room telah ditutup oleh host.');
       setStep('ENTER_PIN');
       setPin('');
-      setNickname('');
+      setNickname(patName);
       setErrorMsg('');
       setSelectedOption(null);
       setRoundResult(null);

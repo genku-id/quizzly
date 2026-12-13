@@ -13,7 +13,13 @@ export default function App() {
     const isAdmin = sessionStorage.getItem('quizzly_admin_auth') === 'true';
     return isAdmin ? 'host' : 'play';
   });
-  const [initialPin, setInitialPin] = useState('');
+  const [initialPin, setInitialPin] = useState(() => {
+    try {
+      return (new URLSearchParams(window.location.search).get('pin') || '').trim();
+    } catch (e) {
+      return '';
+    }
+  });
   const [editingQuiz, setEditingQuiz] = useState(null);
   const [quizRefreshToken, setQuizRefreshToken] = useState(0);
 

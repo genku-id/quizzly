@@ -384,7 +384,19 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
     }
   };
 
-  const joinUrl = `${window.location.origin}?pin=${pin}`;
+  // Kalau host berjalan di dalam PAT, QR diarahkan ke PAT (?kuis_pin=...)
+  // supaya nama grup peserta langsung terpasang otomatis dari gelang.
+  const patOrigin = (() => {
+    try {
+      const value = (new URLSearchParams(window.location.search).get('patOrigin') || '').trim();
+      return /^https?:\/\//i.test(value) ? value.replace(/\/+$/, '') : '';
+    } catch (e) {
+      return '';
+    }
+  })();
+  const joinUrl = patOrigin
+    ? `${patOrigin}/?kuis_pin=${encodeURIComponent(pin)}`
+    : `${window.location.origin}?pin=${pin}`;
 
   return (
     <div className="w-full min-h-[calc(100vh-58px)] flex flex-col justify-between">
