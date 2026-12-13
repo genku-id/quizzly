@@ -42,6 +42,32 @@ export default function App() {
     }
   };
 
+  // Geser dari tepi kiri layar = kembali (tutup Kuis dan balik ke PAT).
+  useEffect(() => {
+    if (!isEmbedded) return;
+    let tracking = false;
+    let startX = 0;
+    let startY = 0;
+    const onDown = (event) => {
+      tracking = event.clientX <= 32;
+      startX = event.clientX;
+      startY = event.clientY;
+    };
+    const onUp = (event) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = event.clientX - startX;
+      const dy = Math.abs(event.clientY - startY);
+      if (dx >= 64 && dy <= 80) handleEmbeddedClose();
+    };
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('pointerup', onUp, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointerup', onUp);
+    };
+  }, [isEmbedded]);
+
   // Admin login modal state
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
