@@ -2,6 +2,24 @@ import React, { useState, useEffect, useRef } from 'react';
 import { socket } from '../services/socket';
 import { soundManager } from '../services/audio';
 import { notifyPatPodium } from '../services/patBridge';
+
+// Urutkan peserta bergabung dari nomor grup terkecil. Nama tanpa nomor grup
+// diletakkan paling belakang.
+function groupSortValue(name) {
+  const text = String(name || '');
+  const explicit = text.match(/grup\s*(\d+)/i);
+  if (explicit) return parseInt(explicit[1], 10);
+  const numbers = text.match(/\d+/g);
+  if (numbers && numbers.length) return parseInt(numbers[numbers.length - 1], 10);
+  return Number.MAX_SAFE_INTEGER;
+}
+
+function sortPlayersByGroup(list) {
+  return [...list].sort((a, b) => {
+    const diff = groupSortValue(a.name) - groupSortValue(b.name);
+    return diff || String(a.name).localeCompare(String(b.name), 'id');
+  });
+}
 import { ANSWER_SHAPES, LOBBY_TRACKS } from '../constants/theme';
 import { QRCodeSVG } from 'qrcode.react';
 import confetti from 'canvas-confetti';
@@ -672,7 +690,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
             </div>
 
             <div className="flex flex-wrap gap-3 max-h-[40vh] overflow-y-auto p-2">
-              {players.map((p) => (
+              {sortPlayersByGroup(players).map((p) => (
                 <div
                   key={p.id}
                   className="group bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/30 px-5 py-2.5 rounded-2xl text-white font-extrabold text-lg flex items-center space-x-3 shadow-lg animate-pop"

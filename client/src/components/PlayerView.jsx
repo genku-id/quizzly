@@ -104,6 +104,19 @@ export default function PlayerView({ initialPin = '' }) {
     };
   }, []);
 
+  // Nama grup dari PAT wajib ikut terkirim. Peserta boleh menambah teks;
+  // teks tambahan tidak menggantikan nama grup.
+  const composeNickname = (raw) => {
+    const value = String(raw || '').trim();
+    if (!patName) return value.slice(0, 28);
+    if (!value) return patName;
+    let rest = value;
+    if (rest.toLowerCase().startsWith(patName.toLowerCase())) {
+      rest = rest.slice(patName.length).replace(/^[\s\-–—:|.]+/, '');
+    }
+    return (patName + (rest ? ' ' + rest : '')).slice(0, 28);
+  };
+
   const handleJoin = (e) => {
     e.preventDefault();
     if (!pin.trim() || !nickname.trim()) {
@@ -111,7 +124,9 @@ export default function PlayerView({ initialPin = '' }) {
       return;
     }
     setErrorMsg('');
-    socket.emit('player:join', { pin: pin.trim(), nickname: nickname.trim() });
+    const finalName = composeNickname(nickname);
+    setNickname(finalName);
+    socket.emit('player:join', { pin: pin.trim(), nickname: finalName });
   };
 
   const handleSelectOption = (idx) => {
@@ -124,7 +139,7 @@ export default function PlayerView({ initialPin = '' }) {
 
   const handleRandomizeName = () => {
     const randomName = generateRandomNickname();
-    setNickname(randomName);
+    setNickname(composeNickname(randomName));
   };
 
   return (
@@ -175,13 +190,19 @@ export default function PlayerView({ initialPin = '' }) {
 
               <input
                 type="text"
-                maxLength={18}
+                maxLength={28}
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
+                onBlur={() => setNickname(composeNickname(nickname))}
                 placeholder="Ketik nama atau klik Nama Acak..."
                 className="w-full text-center text-lg font-bold py-3 px-4 rounded-xl border-2 border-[#2a2a2e] focus:border-white/50 outline-none transition-all"
                 autoFocus={!!pin}
               />
+              {patName && (
+                <p className="text-[10px] font-bold text-[#9a9aa2] mt-1 text-center">
+                  Nama grup <span className="text-white">{patName}</span> selalu ikut terkirim; tambahan nama boleh diedit.
+                </p>
+              )}
             </div>
 
             <button
