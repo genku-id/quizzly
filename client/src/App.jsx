@@ -96,6 +96,7 @@ export default function App() {
     if (adminPasswordInput === 'admin123') {
       setIsAdminLoggedIn(true);
       sessionStorage.setItem('quizzly_admin_auth', 'true');
+      sessionStorage.removeItem('quizzly_admin_source');
       setShowLoginModal(false);
       setAdminPasswordInput('');
       setLoginError('');
@@ -108,9 +109,79 @@ export default function App() {
   const handleAdminLogout = () => {
     setIsAdminLoggedIn(false);
     sessionStorage.removeItem('quizzly_admin_auth');
+    sessionStorage.removeItem('quizzly_admin_source');
     setEditingQuiz(null);
     setMode('play');
   };
+
+  // Admin otomatis dari PAT 2026.
+  // Saat sudah login admin di PAT, halaman induk mengirim pesan
+  // `pat-quiz:admin`; Kuis langsung membuka mode admin tanpa perlu sandi.
+  // Hanya pesan dari PAT (origin tepercaya + induk iframe) yang diterima.
+  useEffect(() => {
+    if (!isEmbedded) return;
+
+    let parentOrigin = '';
+    try {
+      const fromParam = new URLSearchParams(window.location.search).get('patOrigin');
+      if (fromParam) parentOrigin = new URL(fromParam).origin;
+    } catch (e) {
+      parentOrigin = '';
+    }
+
+    const isPatOrigin = (origin) => {
+      if (!origin) return false;
+      if (parentOrigin && origin === parentOrigin) return true;
+      try {
+        const host = new URL(origin).hostname;
+        return (
+          host === 'pat2026.vercel.app' ||
+          host === 'localhost' ||
+          host === '127.0.0.1' ||
+          host.endsWith('.vercel.app')
+        );
+      } catch (e) {
+        return false;
+      }
+    };
+
+    const applyAdminState = (isAdmin) => {
+      if (isAdmin) {
+        const alreadyAdmin = sessionStorage.getItem('quizzly_admin_auth') === 'true';
+        sessionStorage.setItem('quizzly_admin_auth', 'true');
+        if (!alreadyAdmin) sessionStorage.setItem('quizzly_admin_source', 'pat');
+        setIsAdminLoggedIn(true);
+        setShowLoginModal(false);
+        setLoginError('');
+        setMode('host');
+        return;
+      }
+      // Jangan hapus login manual yang dilakukan langsung di Kuis.
+      if (sessionStorage.getItem('quizzly_admin_source') !== 'pat') return;
+      sessionStorage.removeItem('quizzly_admin_auth');
+      sessionStorage.removeItem('quizzly_admin_source');
+      setIsAdminLoggedIn(false);
+      setMode('play');
+    };
+
+    const onMessage = (event) => {
+      // Hanya dari halaman induk (PAT), bukan dari frame/iframe lain.
+      if (!event.source || event.source !== window.parent) return;
+      if (!isPatOrigin(event.origin)) return;
+      const data = event.data;
+      if (!data || typeof data !== 'object' || data.type !== 'pat-quiz:admin') return;
+      applyAdminState(!!data.admin);
+    };
+
+    window.addEventListener('message', onMessage);
+    // Minta status terbaru: pesan `load` iframe bisa datang sebelum listener siap.
+    try {
+      window.parent.postMessage({ type: 'pat-quiz:need-admin' }, parentOrigin || '*');
+    } catch (e) {
+      /* halaman induk sudah tidak ada */
+    }
+    return () => window.removeEventListener('message', onMessage);
+  }, [isEmbedded]);
 
   const handleStartCreate = () => {
     if (!isAdminLoggedIn) {
