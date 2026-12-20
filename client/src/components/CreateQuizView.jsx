@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ANSWER_SHAPES } from '../constants/theme';
-import { Plus, Trash2, CheckCircle2, Save, ArrowLeft, Play, Copy, HelpCircle } from 'lucide-react';
+import { Plus, Trash2, CheckCircle2, Save, ArrowLeft, Play, Copy, HelpCircle, Shuffle, ChevronUp, ChevronDown } from 'lucide-react';
 
 export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit = null }) {
   const [title, setTitle] = useState(quizToEdit ? quizToEdit.title : '');
@@ -65,6 +65,24 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
     const nextQuestions = [...questions];
     nextQuestions.splice(idx + 1, 0, cloned);
     setQuestions(nextQuestions);
+  };
+
+  const handleShuffleQuestions = () => {
+    if (questions.length < 2) return;
+    const shuffled = [...questions];
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    setQuestions(shuffled);
+  };
+
+  const handleMoveQuestion = (idx, direction) => {
+    const target = idx + direction;
+    if (target < 0 || target >= questions.length) return;
+    const next = [...questions];
+    [next[idx], next[target]] = [next[target], next[idx]];
+    setQuestions(next);
   };
 
   const handleToggleQuestionType = (qIdx, newType) => {
@@ -264,6 +282,22 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
         </div>
 
         {/* Questions List */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#9a9aa2]">
+            {questions.length} soal · urutan saat ini tampil di bawah
+          </p>
+          <button
+            type="button"
+            onClick={handleShuffleQuestions}
+            disabled={questions.length < 2}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white text-[#0b0b0b] text-xs font-black hover:bg-[#e5e5e5] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            title="Acak urutan semua soal (klik lagi untuk acak ulang)"
+          >
+            <Shuffle className="w-4 h-4" />
+            Acak Urutan Soal
+          </button>
+        </div>
+
         <div className="space-y-6">
           {questions.map((q, qIdx) => (
             <div key={q.id} className="bg-[#141416] text-[#f4f4f5] rounded-3xl p-6 shadow-xl border-2 border-[#2a2a2e]">
@@ -315,6 +349,26 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
                       <option value={60}>60s</option>
                     </select>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleMoveQuestion(qIdx, -1)}
+                    disabled={qIdx === 0}
+                    className="p-1.5 text-[#6b6b73] hover:text-[#e5e5e5] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                    title="Pindah soal ini ke atas"
+                  >
+                    <ChevronUp className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleMoveQuestion(qIdx, 1)}
+                    disabled={qIdx === questions.length - 1}
+                    className="p-1.5 text-[#6b6b73] hover:text-[#e5e5e5] transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                    title="Pindah soal ini ke bawah"
+                  >
+                    <ChevronDown className="w-4 h-4" />
+                  </button>
 
                   <button
                     type="button"
