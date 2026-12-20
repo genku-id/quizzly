@@ -378,13 +378,15 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
     e.stopPropagation();
     if (!confirm('Yakin ingin menghapus kuis ini? Tindakan tidak bisa dibatalkan.')) return;
     try {
-      await fetch(`${import.meta.env.VITE_BACKEND_URL || ''}/api/quizzes/${id}`, {
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL || ''}/api/quizzes/${id}`, {
         method: 'DELETE'
       });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Gagal menghapus kuis.');
       fetchQuizzes();
       if (selectedQuiz?.id === id) setSelectedQuiz(null);
     } catch (err) {
-      alert('Gagal menghapus kuis.');
+      alert(err.message || 'Gagal menghapus kuis.');
     }
   };
 
@@ -394,11 +396,11 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
       const res = await fetch(`${import.meta.env.VITE_BACKEND_URL || ''}/api/quizzes/${id}/duplicate`, {
         method: 'POST'
       });
-      if (res.ok) {
-        fetchQuizzes();
-      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Gagal menduplikat kuis.');
+      fetchQuizzes();
     } catch (err) {
-      alert('Gagal menduplikat kuis.');
+      alert(err.message || 'Gagal menduplikat kuis.');
     }
   };
 

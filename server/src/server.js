@@ -44,7 +44,7 @@ app.get('/api/quizzes/:id', (req, res) => {
   res.json(quiz);
 });
 
-app.post('/api/quizzes', (req, res) => {
+app.post('/api/quizzes', async (req, res) => {
   const { title, description, questions } = req.body;
   if (!title || !questions || !Array.isArray(questions)) {
     return res.status(400).json({ error: 'Invalid quiz payload' });
@@ -62,11 +62,16 @@ app.post('/api/quizzes', (req, res) => {
     }))
   };
 
-  const saved = saveQuiz(newQuiz);
-  res.status(201).json(saved);
+  try {
+    const saved = await saveQuiz(newQuiz);
+    res.status(201).json(saved);
+  } catch (err) {
+    console.error('[API] Gagal membuat kuis:', err.message);
+    res.status(err.statusCode || 500).json({ error: err.message || 'Gagal menyimpan kuis.' });
+  }
 });
 
-app.put('/api/quizzes/:id', (req, res) => {
+app.put('/api/quizzes/:id', async (req, res) => {
   const { title, description, questions } = req.body;
   if (!title || !questions || !Array.isArray(questions)) {
     return res.status(400).json({ error: 'Invalid quiz payload' });
@@ -90,11 +95,16 @@ app.put('/api/quizzes/:id', (req, res) => {
     }))
   };
 
-  const saved = saveQuiz(updatedQuiz);
-  res.json(saved);
+  try {
+    const saved = await saveQuiz(updatedQuiz);
+    res.json(saved);
+  } catch (err) {
+    console.error('[API] Gagal memperbarui kuis:', err.message);
+    res.status(err.statusCode || 500).json({ error: err.message || 'Gagal menyimpan kuis.' });
+  }
 });
 
-app.post('/api/quizzes/:id/duplicate', (req, res) => {
+app.post('/api/quizzes/:id/duplicate', async (req, res) => {
   const existing = getQuizById(req.params.id);
   if (!existing) {
     return res.status(404).json({ error: 'Quiz not found' });
@@ -107,13 +117,23 @@ app.post('/api/quizzes/:id/duplicate', (req, res) => {
     createdAt: new Date().toISOString()
   };
 
-  const saved = saveQuiz(duplicated);
-  res.status(201).json(saved);
+  try {
+    const saved = await saveQuiz(duplicated);
+    res.status(201).json(saved);
+  } catch (err) {
+    console.error('[API] Gagal menduplikat kuis:', err.message);
+    res.status(err.statusCode || 500).json({ error: err.message || 'Gagal menduplikat kuis.' });
+  }
 });
 
-app.delete('/api/quizzes/:id', (req, res) => {
-  deleteQuiz(req.params.id);
-  res.json({ success: true });
+app.delete('/api/quizzes/:id', async (req, res) => {
+  try {
+    await deleteQuiz(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('[API] Gagal menghapus kuis:', err.message);
+    res.status(err.statusCode || 500).json({ error: err.message || 'Gagal menghapus kuis.' });
+  }
 });
 
 // === HISTORY API ===
@@ -121,14 +141,24 @@ app.get('/api/history', (req, res) => {
   res.json(getAllHistory());
 });
 
-app.delete('/api/history/:id', (req, res) => {
-  deleteHistoryItem(req.params.id);
-  res.json({ success: true });
+app.delete('/api/history/:id', async (req, res) => {
+  try {
+    await deleteHistoryItem(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('[API] Gagal menghapus history:', err.message);
+    res.status(err.statusCode || 500).json({ error: err.message || 'Gagal menghapus history.' });
+  }
 });
 
-app.delete('/api/history', (req, res) => {
-  clearAllHistory();
-  res.json({ success: true });
+app.delete('/api/history', async (req, res) => {
+  try {
+    await clearAllHistory();
+    res.json({ success: true });
+  } catch (err) {
+    console.error('[API] Gagal menghapus semua history:', err.message);
+    res.status(err.statusCode || 500).json({ error: err.message || 'Gagal menghapus history.' });
+  }
 });
 
 // Serve frontend build if present (for single-service deployment)

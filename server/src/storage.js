@@ -1,4 +1,4 @@
-import fs from 'fs';
+﻿import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { supabase } from './supabase.js';
@@ -10,7 +10,7 @@ const DATA_FILE = path.join(__dirname, '..', 'data', 'quizzes.json');
 const DEFAULT_QUIZZES = [
   {
     id: "demo-quiz-1",
-    title: "Kuis Pengetahuan Umum Seru 🚀",
+    title: "Kuis Pengetahuan Umum Seru dYs?",
     description: "Uji wawasan seru bareng teman-teman!",
     createdAt: new Date().toISOString(),
     questions: [
@@ -85,12 +85,34 @@ export function initStorage() {
   }
 }
 
+function writeLocalCache(list) {
+  try {
+    initStorage();
+    fs.writeFileSync(DATA_FILE, JSON.stringify(list, null, 2), 'utf-8');
+  } catch (err) {
+    // Cache lokal bersifat best-effort (di Render free tier disk-nya ephemeral).
+    console.warn('[Storage] Gagal menulis cache lokal:', err.message);
+  }
+}
+
+async function requireSupabase(result, actionLabel) {
+  if (!supabase) return;
+  const { error } = await result;
+  if (error) {
+    const message = `[Supabase] Gagal ${actionLabel}: ${error.message}`;
+    console.error(message);
+    const err = new Error(`Gagal menyimpan ke database cloud: ${error.message}`);
+    err.statusCode = 503;
+    throw err;
+  }
+}
+
 export async function syncQuizzesFromSupabase() {
   if (!supabase) return;
   try {
     const { data, error } = await supabase.from('quizzes').select('*');
     if (error) {
-      console.warn('[Supabase] Warning fetching quizzes:', error.message);
+      console.error('[Supabase] Gagal mengambil kuis dari cloud:', error.message);
       return;
     }
     if (data && data.length > 0) {
@@ -101,18 +123,21 @@ export async function syncQuizzesFromSupabase() {
         createdAt: row.created_at,
         questions: row.questions || []
       }));
-      fs.writeFileSync(DATA_FILE, JSON.stringify(memoryQuizzes, null, 2), 'utf-8');
+      writeLocalCache(memoryQuizzes);
       console.log(`[Supabase] Synced ${data.length} quizzes from cloud.`);
     } else if (data && data.length === 0) {
-      console.log('[Supabase] Table quizzes empty, seeding default quiz...');
+      console.log('[Supabase] Table quizzes kosong, seeding default quiz...');
       const seedItem = DEFAULT_QUIZZES[0];
-      await supabase.from('quizzes').insert({
+      const { error: seedError } = await supabase.from('quizzes').insert({
         id: seedItem.id,
         title: seedItem.title,
         description: seedItem.description,
         created_at: seedItem.createdAt,
         questions: seedItem.questions
       });
+      if (seedError) {
+        console.error('[Supabase] Gagal seeding default quiz:', seedError.message);
+      }
     }
   } catch (err) {
     console.error('[Supabase] Error syncing quizzes:', err);
@@ -140,7 +165,7 @@ export function getQuizById(id) {
   return list.find(q => q.id === id) || null;
 }
 
-export function saveQuiz(quiz) {
+export async function saveQuiz(quiz) {
   initStorage();
   const list = [...getAllQuizzes()];
   const index = list.findIndex(q => q.id === quiz.id);
@@ -155,39 +180,39 @@ export function saveQuiz(quiz) {
     list.unshift(savedItem);
   }
 
-  memoryQuizzes = list;
-  fs.writeFileSync(DATA_FILE, JSON.stringify(list, null, 2), 'utf-8');
-
-  // Asynchronously sync to Supabase Cloud
+  // Simpan ke Supabase dulu agar data tidak "hilang" saat container Render restart.
   if (supabase) {
-    supabase.from('quizzes').upsert({
-      id: savedItem.id,
-      title: savedItem.title,
-      description: savedItem.description || '',
-      created_at: savedItem.createdAt || now,
-      questions: savedItem.questions || []
-    }).then(({ error }) => {
-      if (error) console.error('[Supabase] Error saving quiz:', error.message);
-      else console.log('[Supabase] Saved quiz to cloud:', savedItem.title);
-    }).catch(e => console.error('[Supabase] Save exception:', e));
+    await requireSupabase(
+      supabase.from('quizzes').upsert({
+        id: savedItem.id,
+        title: savedItem.title,
+        description: savedItem.description || '',
+        created_at: savedItem.createdAt || now,
+        questions: savedItem.questions || []
+      }),
+      `menyimpan kuis "${savedItem.title}"`
+    );
+    console.log('[Supabase] Saved quiz to cloud:', savedItem.title);
   }
 
+  memoryQuizzes = list;
+  writeLocalCache(list);
   return savedItem;
 }
 
-export function deleteQuiz(id) {
-  initStorage();
-  let list = getAllQuizzes().filter(q => q.id !== id);
-  memoryQuizzes = list;
-  fs.writeFileSync(DATA_FILE, JSON.stringify(list, null, 2), 'utf-8');
+export async function deleteQuiz(id) {
+  const before = getAllQuizzes();
+  const list = before.filter(q => q.id !== id);
 
-  // Asynchronously delete from Supabase Cloud
   if (supabase) {
-    supabase.from('quizzes').delete().eq('id', id).then(({ error }) => {
-      if (error) console.error('[Supabase] Error deleting quiz:', error.message);
-      else console.log('[Supabase] Deleted quiz from cloud:', id);
-    }).catch(e => console.error('[Supabase] Delete exception:', e));
+    await requireSupabase(
+      supabase.from('quizzes').delete().eq('id', id),
+      `menghapus kuis ${id}`
+    );
+    console.log('[Supabase] Deleted quiz from cloud:', id);
   }
 
+  memoryQuizzes = list;
+  writeLocalCache(list);
   return true;
 }

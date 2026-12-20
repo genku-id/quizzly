@@ -168,8 +168,10 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
         })
       });
 
-      if (!res.ok) throw new Error('Gagal menyimpan kuis');
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Gagal menyimpan kuis ke server.');
+      }
       setSavedQuiz(data);
     } catch (err) {
       setErrorMsg(err.message || 'Terjadi kesalahan saat menyimpan kuis.');

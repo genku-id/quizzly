@@ -8,7 +8,13 @@ let supabaseClient = null;
 try {
   if (SUPABASE_URL && SUPABASE_KEY) {
     supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
-    console.log('[Supabase] Initialized client for:', SUPABASE_URL);
+    const usingEnv = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_KEY);
+    console.log('[Supabase] Initialized client for:', SUPABASE_URL, usingEnv ? '(from env)' : '(built-in default key)');
+    if (!usingEnv) {
+      console.warn('[Supabase] Menggunakan key bawaan. Untuk production, set SUPABASE_URL dan SUPABASE_KEY (service role) di environment Render.');
+    }
+  } else {
+    console.warn('[Supabase] SUPABASE_URL/SUPABASE_KEY tidak diset. Data hanya akan tersimpan di disk lokal (hilang saat restart Render).');
   }
 } catch (err) {
   console.error('[Supabase] Initialization error:', err);

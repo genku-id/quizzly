@@ -1,4 +1,4 @@
-import fs from 'fs';
+﻿import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { supabase } from './supabase.js';
@@ -19,6 +19,27 @@ function ensureHistoryFile() {
   }
 }
 
+function writeLocalCache(list) {
+  try {
+    ensureHistoryFile();
+    fs.writeFileSync(HISTORY_FILE, JSON.stringify(list, null, 2), 'utf-8');
+  } catch (err) {
+    console.warn('[Storage] Gagal menulis cache history lokal:', err.message);
+  }
+}
+
+async function requireSupabase(result, actionLabel) {
+  if (!supabase) return;
+  const { error } = await result;
+  if (error) {
+    const message = `[Supabase] Gagal ${actionLabel}: ${error.message}`;
+    console.error(message);
+    const err = new Error(`Gagal menyimpan ke database cloud: ${error.message}`);
+    err.statusCode = 503;
+    throw err;
+  }
+}
+
 export async function syncHistoryFromSupabase() {
   if (!supabase) return;
   try {
@@ -28,7 +49,7 @@ export async function syncHistoryFromSupabase() {
       .order('played_at', { ascending: false });
 
     if (error) {
-      console.warn('[Supabase] Warning fetching history:', error.message);
+      console.error('[Supabase] Gagal mengambil history dari cloud:', error.message);
       return;
     }
 
@@ -44,7 +65,7 @@ export async function syncHistoryFromSupabase() {
         podium: row.podium || [],
         leaderboard: row.leaderboard || []
       }));
-      fs.writeFileSync(HISTORY_FILE, JSON.stringify(memoryHistory, null, 2), 'utf-8');
+      writeLocalCache(memoryHistory);
       console.log(`[Supabase] Synced ${data.length} game history records from cloud.`);
     }
   } catch (err) {
@@ -68,61 +89,59 @@ export function getAllHistory() {
   }
 }
 
-export function saveHistoryItem(item) {
-  ensureHistoryFile();
+export async function saveHistoryItem(item) {
   const history = [...getAllHistory()];
   history.unshift(item);
-  memoryHistory = history;
-  fs.writeFileSync(HISTORY_FILE, JSON.stringify(history, null, 2), 'utf-8');
 
-  // Asynchronously save to Supabase Cloud
   if (supabase) {
-    supabase.from('game_history').insert({
-      id: item.id,
-      quiz_id: item.quizId,
-      quiz_title: item.quizTitle,
-      played_at: item.playedAt || new Date().toISOString(),
-      total_questions: item.totalQuestions,
-      total_players: item.totalPlayers,
-      winner_count: item.winnerCount || 3,
-      podium: item.podium,
-      leaderboard: item.leaderboard
-    }).then(({ error }) => {
-      if (error) console.error('[Supabase] Error saving game history:', error.message);
-      else console.log('[Supabase] Saved game history to cloud for:', item.quizTitle);
-    }).catch(e => console.error('[Supabase] History save exception:', e));
+    await requireSupabase(
+      supabase.from('game_history').insert({
+        id: item.id,
+        quiz_id: item.quizId,
+        quiz_title: item.quizTitle,
+        played_at: item.playedAt || new Date().toISOString(),
+        total_questions: item.totalQuestions,
+        total_players: item.totalPlayers,
+        winner_count: item.winnerCount || 3,
+        podium: item.podium,
+        leaderboard: item.leaderboard
+      }),
+      `menyimpan history "${item.quizTitle}"`
+    );
+    console.log('[Supabase] Saved game history to cloud for:', item.quizTitle);
   }
 
+  memoryHistory = history;
+  writeLocalCache(history);
   return item;
 }
 
-export function deleteHistoryItem(id) {
-  ensureHistoryFile();
+export async function deleteHistoryItem(id) {
   const history = getAllHistory().filter((h) => h.id !== id);
-  memoryHistory = history;
-  fs.writeFileSync(HISTORY_FILE, JSON.stringify(history, null, 2), 'utf-8');
 
   if (supabase) {
-    supabase.from('game_history').delete().eq('id', id).then(({ error }) => {
-      if (error) console.error('[Supabase] Error deleting history item:', error.message);
-      else console.log('[Supabase] Deleted history record from cloud:', id);
-    }).catch(e => console.error('[Supabase] Delete history exception:', e));
+    await requireSupabase(
+      supabase.from('game_history').delete().eq('id', id),
+      `menghapus history ${id}`
+    );
+    console.log('[Supabase] Deleted history record from cloud:', id);
   }
 
+  memoryHistory = history;
+  writeLocalCache(history);
   return true;
 }
 
-export function clearAllHistory() {
-  ensureHistoryFile();
-  memoryHistory = [];
-  fs.writeFileSync(HISTORY_FILE, JSON.stringify([], null, 2), 'utf-8');
-
+export async function clearAllHistory() {
   if (supabase) {
-    supabase.from('game_history').delete().neq('id', 'dummy_never_match').then(({ error }) => {
-      if (error) console.error('[Supabase] Error clearing all history:', error.message);
-      else console.log('[Supabase] Cleared all history in cloud.');
-    }).catch(e => console.error('[Supabase] Clear history exception:', e));
+    await requireSupabase(
+      supabase.from('game_history').delete().neq('id', 'dummy_never_match'),
+      'menghapus semua history'
+    );
+    console.log('[Supabase] Cleared all history in cloud.');
   }
 
+  memoryHistory = [];
+  writeLocalCache([]);
   return true;
 }
