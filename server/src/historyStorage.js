@@ -5,7 +5,10 @@ import { supabase } from './supabase.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const HISTORY_FILE = path.join(__dirname, '..', 'data', 'history.json');
+const DATA_DIR = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : path.join(__dirname, '..', 'data');
+const HISTORY_FILE = path.join(DATA_DIR, 'history.json');
 
 let memoryHistory = null;
 

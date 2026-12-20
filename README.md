@@ -82,5 +82,14 @@ Render free tier memakai filesystem ephemeral: file lokal (server/data/*.json) a
    - SUPABASE_KEY = **service role key** (disarankan, server-only) atau publishable/anon key yang sudah diizinkan policy RLS pada schema.
 3. Redeploy service.
 
+### Alternatif tanpa Supabase (pakai persistent disk / VPS)
+
+Jika tidak memakai Supabase, set:
+- STORAGE_MODE=local (atau SUPABASE_DISABLED=1)
+- DATA_DIR=/var/data (arahkan ke mount persistent disk)
+
+Mode ini menyimpan data ke file JSON di DATA_DIR. **Di Render free tier tanpa Persistent Disk, data tetap bisa hilang saat restart/sleep.** Gunakan mode ini hanya dengan persistent disk atau server yang disk-nya persisten (VPS).
+
 Mulai versi ini, endpoint simpan/hapus kuis akan mengembalikan error jika tulis ke Supabase gagal (bukan lagi gagal diam-diam), sehingga masalah konfigurasi langsung terlihat.
+
 
