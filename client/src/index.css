@@ -21,6 +21,19 @@
 }
 
 @layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+  }
+
   html {
     background-color: var(--app-bg);
   }
@@ -41,6 +54,8 @@
   input,
   select,
   textarea {
+    min-width: 0;
+    max-width: 100%;
     color: var(--text);
   }
 

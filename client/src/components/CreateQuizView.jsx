@@ -230,8 +230,8 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
   }
 
   return (
-    <div className="max-w-4xl mx-auto p-4 md:p-8">
-      <div className="flex justify-between items-center mb-6">
+    <div className="w-full min-w-0 max-w-4xl mx-auto p-3 sm:p-4 md:p-8">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <button
           onClick={onBack}
           className="inline-flex items-center space-x-2 bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2 rounded-xl transition-colors cursor-pointer"
@@ -300,15 +300,15 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
 
         <div className="space-y-6">
           {questions.map((q, qIdx) => (
-            <div key={q.id} className="bg-[#141416] text-[#f4f4f5] rounded-3xl p-6 shadow-xl border-2 border-[#2a2a2e]">
+            <div key={q.id} className="w-full min-w-0 bg-[#141416] text-[#f4f4f5] rounded-3xl p-4 sm:p-6 shadow-xl border-2 border-[#2a2a2e]">
               <div className="flex flex-wrap justify-between items-center gap-3 mb-3">
                 <span className="font-black text-lg text-white">
                   Soal #{qIdx + 1}
                 </span>
 
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center space-x-2">
                   {/* Question Type Toggle */}
-                  <div className="bg-[#1b1b1e] p-1 rounded-xl flex items-center text-xs font-bold">
+                  <div className="bg-[#1b1b1e] p-1 rounded-xl flex items-center text-xs font-bold shrink-0">
                     <button
                       type="button"
                       onClick={() => handleToggleQuestionType(qIdx, 'multiple_choice')}
@@ -407,7 +407,7 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
                   return (
                     <div
                       key={optIdx}
-                      className={`flex items-center p-2.5 rounded-2xl border-2 transition-all ${
+                      className={`flex min-w-0 items-center p-2.5 rounded-2xl border-2 transition-all ${
                         opt.isCorrect
                           ? 'border-emerald-500/60 bg-[#0d2b21]'
                           : 'border-[#2a2a2e]'
@@ -424,7 +424,7 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
                         value={opt.text}
                         onChange={(e) => handleOptionTextChange(qIdx, optIdx, e.target.value)}
                         placeholder={`Pilihan ${shape.label}...`}
-                        className="flex-1 mx-2 text-sm font-bold bg-transparent border-0 outline-none text-[#f4f4f5]"
+                        className="min-w-0 flex-1 mx-2 text-sm font-bold bg-transparent border-0 outline-none text-[#f4f4f5]"
                       />
 
                       {/* Correct Answer Checkbox button */}
@@ -456,7 +456,8 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
             className="flex-1 py-3 px-4 border-2 border-dashed border-white/60 hover:border-white text-white font-extrabold rounded-2xl transition-all flex items-center justify-center space-x-2 cursor-pointer hover:bg-white/10"
           >
             <Plus className="w-5 h-5" />
-            <span>Tambah Pilihan Ganda (4 Opsi)</span>
+            <span className="hidden sm:inline">Tambah Pilihan Ganda (4 Opsi)</span>
+            <span className="sm:hidden">Tambah Pilihan Ganda</span>
           </button>
 
           <button
@@ -465,7 +466,8 @@ export default function CreateQuizView({ onBack, onHostCreatedQuiz, quizToEdit =
             className="flex-1 py-3 px-4 border-2 border-dashed border-white/30 hover:border-white/30 text-white font-extrabold rounded-2xl transition-all flex items-center justify-center space-x-2 cursor-pointer hover:bg-white/10"
           >
             <Plus className="w-5 h-5" />
-            <span>Tambah Benar/Salah (2 Opsi)</span>
+            <span className="hidden sm:inline">Tambah Benar/Salah (2 Opsi)</span>
+            <span className="sm:hidden">Tambah Benar/Salah</span>
           </button>
 
           <button
