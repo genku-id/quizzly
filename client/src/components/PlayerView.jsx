@@ -21,6 +21,7 @@ export default function PlayerView({ initialPin = '' }) {
   const [optionsCount, setOptionsCount] = useState(4);
   const [selectedOption, setSelectedOption] = useState(null);
   const [roundResult, setRoundResult] = useState(null);
+  const [leaderboardData, setLeaderboardData] = useState(null);
   const [finalPodium, setFinalPodium] = useState(null);
 
   useEffect(() => {
@@ -58,6 +59,7 @@ export default function PlayerView({ initialPin = '' }) {
       setCountdown(countdown);
       setSelectedOption(null);
       setRoundResult(null);
+      setLeaderboardData(null);
     });
 
     socket.on('player:get_ready_tick', ({ countdown }) => {
@@ -80,8 +82,11 @@ export default function PlayerView({ initialPin = '' }) {
       setStep('ROUND_RESULT');
     });
 
-    socket.on('player:leaderboard', () => {
-      // Stay on round result
+    socket.on('player:leaderboard', (data) => {
+      if (data) {
+        setLeaderboardData(data);
+        setStep('LEADERBOARD');
+      }
     });
 
     socket.on('player:podium', (data) => {
@@ -312,6 +317,18 @@ export default function PlayerView({ initialPin = '' }) {
             </div>
           </div>
 
+          {roundResult.correctOptionIndex != null && ANSWER_SHAPES[roundResult.correctOptionIndex] && (
+            <div className="flex items-center justify-center gap-3 mb-4 bg-black/20 rounded-2xl px-4 py-2.5">
+              <span className={`flex items-center justify-center rounded-xl p-1.5 ${ANSWER_SHAPES[roundResult.correctOptionIndex].bgClass}`}>
+                {ANSWER_SHAPES[roundResult.correctOptionIndex].svg}
+              </span>
+              <span className="text-left leading-tight">
+                <span className="block text-[10px] uppercase tracking-wider font-bold text-white/80">Kunci Jawaban</span>
+                <span className="block text-base font-black text-white">{ANSWER_SHAPES[roundResult.correctOptionIndex].label}</span>
+              </span>
+            </div>
+          )}
+
           {roundResult.streak > 1 && (
             <div className="inline-flex items-center space-x-1 bg-white text-[#0b0b0c] font-black px-4 py-1.5 rounded-full text-sm shadow-md animate-bounce">
               <Flame className="w-4 h-4 fill-black" />
@@ -323,6 +340,36 @@ export default function PlayerView({ initialPin = '' }) {
         </div>
       )}
 
+      {/* 6b. LEADERBOARD ANTAR-SOAL */}
+      {step === 'LEADERBOARD' && leaderboardData && (
+        <div className="w-full max-w-md animate-pop">
+          <div className="text-center mb-4">
+            <h2 className="text-2xl font-black text-white tracking-wide">PAPAN PERINGKAT</h2>
+            <p className="text-sm text-white/70 font-semibold mt-1">
+              {leaderboardData.isLastQuestion
+                ? 'Soal terakhir selesai — podium sebentar lagi…'
+                : `Soal berikutnya mulai dalam ${leaderboardData.durationSeconds || 5} detik…`}
+            </p>
+          </div>
+          <div className="space-y-2">
+            {(leaderboardData.top10 || []).map((p) => (
+              <div
+                key={p.id}
+                className={`bg-[#141416] text-[#f4f4f5] rounded-2xl px-4 py-3 flex items-center justify-between shadow-xl border-2 ${
+                  p.name === nickname ? 'border-white/70' : 'border-transparent'
+                }`}
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="w-8 h-8 shrink-0 rounded-full bg-white/10 flex items-center justify-center font-black text-sm">{p.rank}</span>
+                  <span className="font-black truncate">{p.name}</span>
+                </span>
+                <span className="font-black text-emerald-400 shrink-0">{p.score.toLocaleString()} pts</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* 7. PODIUM FINAL */}
       {step === 'PODIUM' && finalPodium && (
         <div className="w-full max-w-sm bg-[#141416] text-[#f4f4f5] rounded-3xl p-8 text-center shadow-2xl animate-pop">
@@ -331,6 +378,11 @@ export default function PlayerView({ initialPin = '' }) {
           </div>
 
           <h2 className="text-2xl font-black text-white">Game Selesai!</h2>
+          {finalPodium.isEarlyFinish && (
+            <p className="text-xs font-bold text-amber-300 mt-1">
+              Diselesaikan lebih awal oleh host · {finalPodium.questionsPlayed ?? 0}/{finalPodium.totalQuestions ?? '?'} soal dimainkan
+            </p>
+          )}
           <p className="text-[#c6c6c6] font-bold mt-1 text-sm">
             {finalPodium.isWinner ? `🎉 Selamat! Kamu Juara ${finalPodium.rank}!` : 'Kamu finis di peringkat:'}
           </p>

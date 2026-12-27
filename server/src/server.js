@@ -324,6 +324,20 @@ io.on('connection', (socket) => {
     roomManager.advanceGame(pin);
   });
 
+  // 5b. Host finishes the game mid-play -> straight to final report/podium
+  socket.on('host:finish_game', ({ pin }) => {
+    if (!canControl(pin)) {
+      return socket.emit('host:error', { message: 'Kontrol room dipegang perangkat lain.' });
+    }
+    const success = roomManager.finishGame(pin);
+    if (!success) {
+      const room = roomManager.getRoom(pin);
+      if (room && room.state !== 'PODIUM') {
+        socket.emit('host:error', { message: 'Permainan belum berjalan atau sudah selesai.' });
+      }
+    }
+  });
+
   // 6. Host kicks player
   socket.on('host:kick', ({ pin, targetPlayerId }) => {
     if (!canControl(pin)) {

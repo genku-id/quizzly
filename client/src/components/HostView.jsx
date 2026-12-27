@@ -347,6 +347,13 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
     socket.emit('host:advance', { pin });
   };
 
+  const handleFinishGame = () => {
+    if (!confirm('Selesaikan permainan sekarang?\nHasil (report) & podium langsung ditampilkan untuk semua pemain.')) {
+      return;
+    }
+    socket.emit('host:finish_game', { pin });
+  };
+
   const handleKick = (targetId) => {
     if (confirm('Keluarkan pemain ini dari room?')) {
       socket.emit('host:kick', { pin, targetPlayerId: targetId });
@@ -447,6 +454,16 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
                 ))}
               </select>
             </div>
+          )}
+
+          {['GET_READY', 'QUESTION', 'RESULT', 'LEADERBOARD'].includes(step) && (
+            <button
+              onClick={handleFinishGame}
+              className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-black cursor-pointer transition-colors"
+              title="Selesaikan permainan sekarang dan langsung tampilkan hasil akhir"
+            >
+              Selesaikan Permainan
+            </button>
           )}
 
           <button
@@ -851,7 +868,10 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
           </div>
 
           {/* Action button */}
-          <div className="flex justify-end">
+          <div className="flex flex-col items-end gap-2">
+            <p className="text-xs font-bold text-white/60">
+              Kunci jawaban tampil {resultData.durationSeconds || 5} detik, lalu otomatis ke leaderboard.
+            </p>
             <button
               onClick={handleAdvance}
               className="bg-[#141416] hover:bg-[#1b1b1e] text-white font-black text-xl py-3 px-8 rounded-2xl shadow-2xl transition-all cursor-pointer flex items-center space-x-2"
@@ -868,7 +888,9 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
         <div className="flex-1 flex flex-col justify-between p-8 max-w-4xl mx-auto w-full">
           <div className="text-center mb-6">
             <h2 className="text-4xl font-black text-white drop-shadow-md tracking-wider">PAPAN PERINGKAT</h2>
-            <p className="text-white/80 font-semibold mt-1">Top 10 Pemain Terbaik Sementara</p>
+            <p className="text-white/80 font-semibold mt-1">
+              Top 10 Pemain Terbaik Sementara · otomatis lanjut dalam {leaderboardData.durationSeconds || 5} detik
+            </p>
           </div>
 
           <div className="space-y-3 flex-1 overflow-y-auto pr-2">
@@ -897,7 +919,12 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
             ))}
           </div>
 
-          <div className="flex justify-end mt-6">
+          <div className="flex flex-col items-end gap-2 mt-6">
+            <p className="text-xs font-bold text-white/60">
+              {leaderboardData.isLastQuestion
+                ? `Otomatis ke podium dalam ${leaderboardData.durationSeconds || 5} detik.`
+                : `Otomatis lanjut ke soal berikutnya dalam ${leaderboardData.durationSeconds || 5} detik.`}
+            </p>
             <button
               onClick={handleAdvance}
               className="bg-white hover:bg-[#e5e5e5] text-[#0b0b0c] font-black text-xl py-3 px-8 rounded-2xl shadow-2xl transition-all cursor-pointer flex items-center space-x-2"
@@ -916,7 +943,11 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
             <h2 className="text-5xl font-black text-white drop-shadow-md tracking-wider">
               {(podiumData.winnerCount || 3) <= 3 ? 'PODIUM JUARA!' : 'DAFTAR JUARA!'}
             </h2>
-            <p className="text-white/80 font-semibold mt-1">Selamat kepada para pemenang!</p>
+            <p className="text-white/80 font-semibold mt-1">
+              {podiumData.isEarlyFinish
+                ? `Permainan diselesaikan lebih awal · ${podiumData.questionsPlayed ?? 0}/${podiumData.totalQuestions ?? '?'} soal dimainkan`
+                : 'Selamat kepada para pemenang!'}
+            </p>
           </div>
 
           {(podiumData.winnerCount || 3) <= 3 ? (

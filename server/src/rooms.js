@@ -1,5 +1,9 @@
 import { saveHistoryItem } from './historyStorage.js';
 
+// Durasi tampil otomatis: kunci jawaban (RESULT) lalu leaderboard (LEADERBOARD).
+export const RESULT_DURATION_SECONDS = 5;
+export const LEADERBOARD_DURATION_SECONDS = 5;
+
 export class RoomManager {
   constructor(io) {
     this.io = io;
@@ -30,11 +34,53 @@ export class RoomManager {
       winnerCount: 3,
       createdAt: Date.now(),
       getReadyEndsAt: null,
+      phaseTimer: null,
+      phaseEndsAt: null,
+      earlyFinish: false,
     };
 
     this.rooms.set(pin, room);
     this.broadcastRooms();
     return room;
+  }
+
+  clearPhaseTimer(room) {
+    if (room.phaseTimer) {
+      clearTimeout(room.phaseTimer);
+      room.phaseTimer = null;
+    }
+    room.phaseEndsAt = null;
+  }
+
+  // Jadwalkan transisi otomatis; batal bila state sudah berubah (mis. host akhiri permainan).
+  schedulePhase(pin, seconds, expectedState, fn) {
+    const room = this.rooms.get(pin);
+    if (!room) return;
+    this.clearPhaseTimer(room);
+    room.phaseEndsAt = Date.now() + seconds * 1000;
+    room.phaseTimer = setTimeout(() => {
+      room.phaseTimer = null;
+      room.phaseEndsAt = null;
+      const current = this.rooms.get(pin);
+      if (!current || current.state !== expectedState) return;
+      fn(pin);
+    }, seconds * 1000);
+  }
+
+  remainingPhaseSeconds(room) {
+    if (!room.phaseEndsAt) return null;
+    return Math.max(0, Math.ceil((room.phaseEndsAt - Date.now()) / 1000));
+  }
+
+  questionsPlayedCount(room) {
+    if (room.state === 'PODIUM' && room.finalQuestionsPlayed != null) {
+      return room.finalQuestionsPlayed;
+    }
+    const total = room.quiz.questions.length;
+    const idx = room.currentQuestionIndex;
+    // Soal berjalan (GET_READY/QUESTION) belum selesai dihitung; RESULT/LEADERBOARD sudah.
+    const played = ['GET_READY', 'QUESTION'].includes(room.state) ? idx : idx + 1;
+    return Math.min(total, Math.max(0, played));
   }
 
   listRooms() {
@@ -129,7 +175,9 @@ export class RoomManager {
         correctOptionIndex: q.options.findIndex(o => o.isCorrect),
         stats,
         totalAnswers: room.answers.size,
-        totalPlayers
+        totalPlayers,
+        durationSeconds: RESULT_DURATION_SECONDS,
+        remainingSeconds: this.remainingPhaseSeconds(room)
       };
     }
 
@@ -145,7 +193,9 @@ export class RoomManager {
           score: p.score,
           streak: p.streak
         })),
-        isLastQuestion: room.currentQuestionIndex >= room.quiz.questions.length - 1
+        isLastQuestion: room.currentQuestionIndex >= room.quiz.questions.length - 1,
+        durationSeconds: LEADERBOARD_DURATION_SECONDS,
+        remainingSeconds: this.remainingPhaseSeconds(room)
       };
     }
 
@@ -162,7 +212,11 @@ export class RoomManager {
         winnerCount,
         winners,
         top3: winners.slice(0, 3),
-        allPlayers: allRanked.map((p, idx) => ({ rank: idx + 1, name: p.name, score: p.score }))
+        allPlayers: allRanked.map((p, idx) => ({ rank: idx + 1, name: p.name, score: p.score })),
+        isEarlyFinish: !!room.earlyFinish,
+        currentQuestionIndex: room.currentQuestionIndex,
+        totalQuestions: room.quiz.questions.length,
+        questionsPlayed: this.questionsPlayedCount(room)
       };
     }
 
@@ -239,6 +293,7 @@ export class RoomManager {
     const room = this.rooms.get(pin);
     if (!room) return;
 
+    this.clearPhaseTimer(room);
     room.state = 'GET_READY';
     room.currentQuestionIndex = questionIndex;
     room.answers.clear();
@@ -281,6 +336,7 @@ export class RoomManager {
     const room = this.rooms.get(pin);
     if (!room) return;
 
+    this.clearPhaseTimer(room);
     room.state = 'QUESTION';
     room.questionStartTime = Date.now();
     room.getReadyEndsAt = null;
@@ -394,7 +450,8 @@ export class RoomManager {
       correctOptionIndex,
       stats,
       totalAnswers: room.answers.size,
-      totalPlayers: room.players.size
+      totalPlayers: room.players.size,
+      durationSeconds: RESULT_DURATION_SECONDS
     });
 
     // Notify each player with individual feedback
@@ -410,15 +467,21 @@ export class RoomManager {
         totalScore: p.score,
         streak: p.streak,
         rank,
-        answered: !!ans
+        answered: !!ans,
+        correctOptionIndex,
+        durationSeconds: RESULT_DURATION_SECONDS
       });
     }
+
+    // Kunci jawaban tampil 5 detik, lalu otomatis ke leaderboard.
+    this.schedulePhase(pin, RESULT_DURATION_SECONDS, 'RESULT', () => this.showLeaderboard(pin));
   }
 
   showLeaderboard(pin) {
     const room = this.rooms.get(pin);
     if (!room) return;
 
+    this.clearPhaseTimer(room);
     room.state = 'LEADERBOARD';
     this.broadcastRooms();
 
@@ -427,26 +490,55 @@ export class RoomManager {
       .slice(0, 10); // Top 10
 
     const isLastQuestion = room.currentQuestionIndex >= room.quiz.questions.length - 1;
+    const top10 = rankedPlayers.map((p, idx) => ({
+      rank: idx + 1,
+      id: p.id,
+      name: p.name,
+      score: p.score,
+      streak: p.streak
+    }));
 
     this.io.to(`host:${pin}`).emit('game:leaderboard', {
-      top10: rankedPlayers.map((p, idx) => ({
-        rank: idx + 1,
-        id: p.id,
-        name: p.name,
-        score: p.score,
-        streak: p.streak
-      })),
-      isLastQuestion
+      top10,
+      isLastQuestion,
+      durationSeconds: LEADERBOARD_DURATION_SECONDS
     });
 
     this.io.to(`players:${pin}`).emit('player:leaderboard', {
-      isLastQuestion
+      top10,
+      isLastQuestion,
+      durationSeconds: LEADERBOARD_DURATION_SECONDS
+    });
+
+    // Leaderboard tampil 5 detik, lalu otomatis lanjut soal berikutnya / podium.
+    this.schedulePhase(pin, LEADERBOARD_DURATION_SECONDS, 'LEADERBOARD', (p) => {
+      const r = this.rooms.get(p);
+      if (!r) return;
+      const last = r.currentQuestionIndex >= r.quiz.questions.length - 1;
+      if (last) {
+        this.showPodium(p);
+      } else {
+        this.startGetReady(p, r.currentQuestionIndex + 1);
+      }
     });
   }
 
   showPodium(pin) {
     const room = this.rooms.get(pin);
-    if (!room) return;
+    if (!room || room.state === 'PODIUM') return;
+
+    // Hitung soal yang sudah selesai sebelum state berubah ke PODIUM.
+    room.finalQuestionsPlayed = this.questionsPlayedCount(room);
+
+    this.clearPhaseTimer(room);
+    if (room.countdownTimer) {
+      clearInterval(room.countdownTimer);
+      room.countdownTimer = null;
+    }
+    if (room.questionTimer) {
+      clearTimeout(room.questionTimer);
+      room.questionTimer = null;
+    }
 
     room.state = 'PODIUM';
     room.getReadyEndsAt = null;
@@ -473,7 +565,11 @@ export class RoomManager {
         rank: idx + 1,
         name: p.name,
         score: p.score
-      }))
+      })),
+      isEarlyFinish: !!room.earlyFinish,
+      currentQuestionIndex: room.currentQuestionIndex,
+      totalQuestions: room.quiz.questions.length,
+      questionsPlayed: room.finalQuestionsPlayed
     });
 
     // Auto-save game session to history
@@ -485,6 +581,9 @@ export class RoomManager {
       totalQuestions: room.quiz.questions.length,
       totalPlayers: allRanked.length,
       winnerCount,
+      isEarlyFinish: !!room.earlyFinish,
+      questionsPlayed: room.finalQuestionsPlayed,
+      totalQuestions: room.quiz.questions.length,
       podium: winners.map(p => ({ rank: p.rank, name: p.name, score: p.score })),
       leaderboard: allRanked.map((p, idx) => ({ rank: idx + 1, name: p.name, score: p.score }))
     })).catch((err) => {
@@ -497,9 +596,23 @@ export class RoomManager {
         rank,
         totalScore: p.score,
         winnerCount,
-        isWinner: rank <= winnerCount
+        isWinner: rank <= winnerCount,
+        isEarlyFinish: !!room.earlyFinish,
+        questionsPlayed: room.finalQuestionsPlayed,
+        totalQuestions: room.quiz.questions.length
       });
     }
+  }
+
+  // Host menyelesaikan permainan di tengah jalan: langsung ke podium/report.
+  finishGame(pin) {
+    const room = this.rooms.get(pin);
+    if (!room || room.state === 'PODIUM' || room.state === 'LOBBY' || room.state === 'FINISHED') {
+      return false;
+    }
+    room.earlyFinish = true;
+    this.showPodium(pin);
+    return true;
   }
 
   advanceGame(pin) {
@@ -521,6 +634,7 @@ export class RoomManager {
   deleteRoom(pin) {
     const room = this.rooms.get(pin);
     if (room) {
+      this.clearPhaseTimer(room);
       if (room.countdownTimer) clearInterval(room.countdownTimer);
       if (room.questionTimer) clearTimeout(room.questionTimer);
       this.rooms.delete(pin);
