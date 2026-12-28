@@ -59,7 +59,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
   const [podiumData, setPodiumData] = useState(null);
   const [isMuted, setIsMuted] = useState(false);
   const [selectedLobbyTrack, setSelectedLobbyTrack] = useState(LOBBY_TRACKS[0]);
-  const [winnerCount, setWinnerCount] = useState(3);
+  const [winnerCount, setWinnerCount] = useState(10);
   const [showJoinPopup, setShowJoinPopup] = useState(false);
   const [openRooms, setOpenRooms] = useState([]);
 
@@ -133,7 +133,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
       if (!data) return;
 
       setPin(data.pin);
-      setWinnerCount(data.winnerCount || 3);
+      setWinnerCount(data.winnerCount || 10);
       setPlayers(data.players || []);
       setStep(data.state || 'LOBBY');
       setCountdown(data.countdown || 0);
@@ -941,7 +941,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
         <div className="flex-1 flex flex-col justify-between items-center p-8 max-w-5xl mx-auto w-full">
           <div className="text-center mb-4">
             <h2 className="text-5xl font-black text-white drop-shadow-md tracking-wider">
-              {(podiumData.winnerCount || 3) <= 3 ? 'PODIUM JUARA!' : 'DAFTAR JUARA!'}
+              {(podiumData.winnerCount || 10) <= 3 ? 'PODIUM JUARA!' : 'DAFTAR JUARA!'}
             </h2>
             <p className="text-white/80 font-semibold mt-1">
               {podiumData.isEarlyFinish
@@ -950,11 +950,11 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
             </p>
           </div>
 
-          {(podiumData.winnerCount || 3) <= 3 ? (
+          {(podiumData.winnerCount || 10) <= 3 ? (
             /* Podium Bars (hanya untuk 1-3 juara) */
             <div className="flex items-end justify-center w-full max-w-3xl h-[45vh] gap-4 mb-6">
               {/* 2nd Place (Only if winnerCount >= 2 and player exists) */}
-              {(podiumData.winnerCount || 3) >= 2 && (podiumData.winners?.[1] || podiumData.top3?.[1]) && (
+              {(podiumData.winnerCount || 10) >= 2 && (podiumData.winners?.[1] || podiumData.top3?.[1]) && (
                 <div className="flex-1 flex flex-col items-center animate-pop" style={{ animationDelay: '0.2s' }}>
                   <span className="text-xl font-black text-white mb-2 truncate max-w-[150px]">
                     {(podiumData.winners?.[1] || podiumData.top3[1]).name}
@@ -985,7 +985,7 @@ export default function HostView({ onSwitchToCreate, onEditQuiz, refreshToken = 
               )}
 
               {/* 3rd Place (Only if winnerCount >= 3 and player exists) */}
-              {(podiumData.winnerCount || 3) >= 3 && (podiumData.winners?.[2] || podiumData.top3?.[2]) && (
+              {(podiumData.winnerCount || 10) >= 3 && (podiumData.winners?.[2] || podiumData.top3?.[2]) && (
                 <div className="flex-1 flex flex-col items-center animate-pop" style={{ animationDelay: '0.4s' }}>
                   <span className="text-xl font-black text-white mb-2 truncate max-w-[150px]">
                     {(podiumData.winners?.[2] || podiumData.top3[2]).name}

@@ -64,7 +64,7 @@ export async function syncHistoryFromSupabase() {
         playedAt: row.played_at,
         totalQuestions: row.total_questions,
         totalPlayers: row.total_players,
-        winnerCount: row.winner_count || 3,
+        winnerCount: row.winner_count || 10,
         podium: row.podium || [],
         leaderboard: row.leaderboard || []
       }));
@@ -105,7 +105,7 @@ export async function saveHistoryItem(item) {
         played_at: item.playedAt || new Date().toISOString(),
         total_questions: item.totalQuestions,
         total_players: item.totalPlayers,
-        winner_count: item.winnerCount || 3,
+        winner_count: item.winnerCount || 10,
         podium: item.podium,
         leaderboard: item.leaderboard
       }),

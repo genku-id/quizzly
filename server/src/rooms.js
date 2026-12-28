@@ -3,6 +3,8 @@ import { saveHistoryItem } from './historyStorage.js';
 // Durasi tampil otomatis: kunci jawaban (RESULT) lalu leaderboard (LEADERBOARD).
 export const RESULT_DURATION_SECONDS = 5;
 export const LEADERBOARD_DURATION_SECONDS = 5;
+// Default jumlah pemenang yang diambil/diannounce di podium akhir.
+export const DEFAULT_WINNER_COUNT = 10;
 
 export class RoomManager {
   constructor(io) {
@@ -31,7 +33,7 @@ export class RoomManager {
       countdownTimer: null,
       players: new Map(), // socketId -> playerData
       answers: new Map(), // socketId -> { optionIndex, timeTaken, isCorrect, points }
-      winnerCount: 3,
+      winnerCount: DEFAULT_WINNER_COUNT,
       createdAt: Date.now(),
       getReadyEndsAt: null,
       phaseTimer: null,
@@ -201,7 +203,7 @@ export class RoomManager {
 
     if (room.state === 'PODIUM') {
       const allRanked = Array.from(room.players.values()).sort((a, b) => b.score - a.score);
-      const winnerCount = Math.min(allRanked.length, Math.max(1, parseInt(room.winnerCount, 10) || 3));
+      const winnerCount = Math.min(allRanked.length, Math.max(1, parseInt(room.winnerCount, 10) || DEFAULT_WINNER_COUNT));
       const winners = allRanked.slice(0, winnerCount).map((p, idx) => ({
         rank: idx + 1,
         id: p.id,
@@ -276,12 +278,12 @@ export class RoomManager {
     return null;
   }
 
-  startGame(pin, winnerCount = 3) {
+  startGame(pin, winnerCount = DEFAULT_WINNER_COUNT) {
     const room = this.rooms.get(pin);
     if (!room || room.players.size === 0) return false;
     const requested = parseInt(winnerCount, 10);
     if (Number.isNaN(requested)) {
-      room.winnerCount = 3;
+      room.winnerCount = DEFAULT_WINNER_COUNT;
     } else {
       room.winnerCount = Math.min(room.players.size, Math.max(1, requested));
     }
@@ -547,7 +549,7 @@ export class RoomManager {
     const allRanked = Array.from(room.players.values())
       .sort((a, b) => b.score - a.score);
 
-    const winnerCount = Math.min(allRanked.length, Math.max(1, parseInt(room.winnerCount, 10) || 3));
+    const winnerCount = Math.min(allRanked.length, Math.max(1, parseInt(room.winnerCount, 10) || DEFAULT_WINNER_COUNT));
     const winners = allRanked.slice(0, winnerCount).map((p, idx) => ({
       rank: idx + 1,
       id: p.id,
