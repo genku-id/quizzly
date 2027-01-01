@@ -49,8 +49,8 @@ app.put('/api/settings', async (req, res) => {
     return res.status(400).json({ error: 'Subjudul tidak boleh kosong.' });
   }
   try {
-    const saved = await saveAppSettings({ title, subtitle });
-    res.json(saved);
+    // Judul selalu tersimpan lokal; warning bila belum bisa masuk ke cloud.
+    res.json(await saveAppSettings({ title, subtitle }));
   } catch (err) {
     console.error('[API] Gagal menyimpan settings:', err.message);
     res.status(err.statusCode || 500).json({ error: err.message || 'Gagal menyimpan judul.' });

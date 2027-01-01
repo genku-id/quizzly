@@ -45,16 +45,36 @@ function writeLocalCache(settings) {
   }
 }
 
-async function requireSupabase(result, actionLabel) {
-  if (!supabase) return;
-  const { error } = await result;
-  if (error) {
-    const message = `[Supabase] Gagal ${actionLabel}: ${error.message}`;
-    console.error(message);
-    const err = new Error(`Gagal menyimpan ke database cloud: ${error.message}`);
-    err.statusCode = 503;
-    throw err;
+function isMissingSettingsTable(error) {
+  const message = String(error?.message || '');
+  return /app_settings|schema cache|Could not find the table/i.test(message);
+}
+
+async function saveSettingsToSupabase(settings) {
+  if (!supabase) return { persisted: false };
+
+  const { error } = await supabase.from('app_settings').upsert({
+    id: 'main',
+    title: settings.title,
+    subtitle: settings.subtitle,
+    updated_at: new Date().toISOString(),
+  });
+
+  if (!error) {
+    console.log('[Supabase] Saved app settings to cloud.');
+    return { persisted: true };
   }
+
+  if (isMissingSettingsTable(error)) {
+    console.warn(
+      '[Supabase] Tabel app_settings belum ada; judul hanya disimpan lokal. ' +
+      'Jalankan blok app_settings di server/supabase-schema.sql agar persisten di cloud.'
+    );
+    return { persisted: false, tableMissing: true };
+  }
+
+  console.error(`[Supabase] Gagal menyimpan judul aplikasi: ${error.message}`);
+  return { persisted: false, cloudError: error.message };
 }
 
 export async function syncSettingsFromSupabase() {
@@ -100,20 +120,25 @@ export function getAppSettings() {
 export async function saveAppSettings(input) {
   const settings = sanitizeSettings(input);
 
-  if (supabase) {
-    await requireSupabase(
-      supabase.from('app_settings').upsert({
-        id: 'main',
-        title: settings.title,
-        subtitle: settings.subtitle,
-        updated_at: new Date().toISOString(),
-      }),
-      'menyimpan judul aplikasi'
-    );
-    console.log('[Supabase] Saved app settings to cloud.');
-  }
-
+  // Simpan lokal dulu: judul langsung tampil & persisten selama server berjalan,
+  // walau tabel cloud app_settings belum dibuat.
   memorySettings = settings;
   writeLocalCache(settings);
-  return settings;
+
+  const cloud = await saveSettingsToSupabase(settings);
+  if (cloud.tableMissing) {
+    return {
+      ...settings,
+      persisted: false,
+      warning: 'Judul tersimpan di server, tapi belum permanen di database cloud. Buat tabel app_settings di Supabase (server/supabase-schema.sql) agar tidak hilang saat server restart.',
+    };
+  }
+  if (cloud.cloudError) {
+    return {
+      ...settings,
+      persisted: false,
+      warning: `Judul tersimpan di server, tapi gagal ke database cloud: ${cloud.cloudError}`,
+    };
+  }
+  return { ...settings, persisted: cloud.persisted };
 }

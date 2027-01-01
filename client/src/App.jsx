@@ -31,6 +31,7 @@ export default function App() {
   const [subtitleDraft, setSubtitleDraft] = useState('');
   const [titleSaving, setTitleSaving] = useState(false);
   const [titleError, setTitleError] = useState('');
+  const [titleWarning, setTitleWarning] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -54,6 +55,7 @@ export default function App() {
     setTitleDraft(appTitle);
     setSubtitleDraft(appSubtitle);
     setTitleError('');
+    setTitleWarning('');
     setShowTitleEditor(true);
   };
 
@@ -67,6 +69,7 @@ export default function App() {
     }
     setTitleSaving(true);
     setTitleError('');
+    setTitleWarning('');
     try {
       const res = await fetch(`${import.meta.env.VITE_BACKEND_URL || ''}/api/settings`, {
         method: 'PUT',
@@ -75,9 +78,14 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Gagal menyimpan judul.');
+      // Judul selalu tersimpan di server; warning hanya soal permanensi di cloud.
       setAppTitle(data.title || nextTitle);
       setAppSubtitle(data.subtitle || nextSubtitle);
-      setShowTitleEditor(false);
+      if (data.warning) {
+        setTitleWarning(data.warning);
+      } else {
+        setShowTitleEditor(false);
+      }
     } catch (err) {
       setTitleError(err.message || 'Gagal menyimpan judul.');
     } finally {
@@ -406,6 +414,12 @@ export default function App() {
             {titleError && (
               <div className="bg-[#2a1113] border border-red-500/40 text-red-300 px-3 py-2 rounded-xl text-center text-xs font-bold mb-4">
                 {titleError}
+              </div>
+            )}
+
+            {titleWarning && (
+              <div className="bg-[#2a2113] border border-amber-500/40 text-amber-200 px-3 py-2 rounded-xl text-center text-xs font-bold mb-4">
+                Judul tersimpan. {titleWarning}
               </div>
             )}
 
