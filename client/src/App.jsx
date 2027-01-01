@@ -3,7 +3,7 @@ import PlayerView from './components/PlayerView';
 import HostView from './components/HostView';
 import CreateQuizView from './components/CreateQuizView';
 import HistoryView from './components/HistoryView';
-import { Monitor, PlusCircle, Lock, Unlock, LogOut, X, KeyRound, History } from 'lucide-react';
+import { Monitor, PlusCircle, Lock, Unlock, LogOut, X, KeyRound, History, Pencil } from 'lucide-react';
 
 export default function App() {
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(() => {
@@ -22,6 +22,68 @@ export default function App() {
   });
   const [editingQuiz, setEditingQuiz] = useState(null);
   const [quizRefreshToken, setQuizRefreshToken] = useState(0);
+
+  // Judul aplikasi di topbar (dapat diedit admin lewat pensil kecil).
+  const [appTitle, setAppTitle] = useState('Kuis');
+  const [appSubtitle, setAppSubtitle] = useState('PAT 2026');
+  const [showTitleEditor, setShowTitleEditor] = useState(false);
+  const [titleDraft, setTitleDraft] = useState('');
+  const [subtitleDraft, setSubtitleDraft] = useState('');
+  const [titleSaving, setTitleSaving] = useState(false);
+  const [titleError, setTitleError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL || ''}/api/settings`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled || !data) return;
+        if (data.title) setAppTitle(String(data.title));
+        if (data.subtitle) setAppSubtitle(String(data.subtitle));
+      } catch (e) {
+        /* pakai judul bawaan */
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  const openTitleEditor = (e) => {
+    e.stopPropagation();
+    setTitleDraft(appTitle);
+    setSubtitleDraft(appSubtitle);
+    setTitleError('');
+    setShowTitleEditor(true);
+  };
+
+  const handleSaveTitle = async (e) => {
+    e.preventDefault();
+    const nextTitle = titleDraft.trim();
+    const nextSubtitle = subtitleDraft.trim();
+    if (!nextTitle || !nextSubtitle) {
+      setTitleError('Judul dan subjudul tidak boleh kosong.');
+      return;
+    }
+    setTitleSaving(true);
+    setTitleError('');
+    try {
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL || ''}/api/settings`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: nextTitle, subtitle: nextSubtitle }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Gagal menyimpan judul.');
+      setAppTitle(data.title || nextTitle);
+      setAppSubtitle(data.subtitle || nextSubtitle);
+      setShowTitleEditor(false);
+    } catch (err) {
+      setTitleError(err.message || 'Gagal menyimpan judul.');
+    } finally {
+      setTitleSaving(false);
+    }
+  };
 
   const refreshQuizList = () => setQuizRefreshToken((token) => token + 1);
 
@@ -225,9 +287,22 @@ export default function App() {
             <span className="absolute inline-flex h-full w-full rounded-full bg-white/40" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,0.35)]" />
           </span>
-          <div className="leading-none min-w-0">
-            <span className="block text-[17px] font-extrabold tracking-tight text-white">Kuis</span>
-            <span className="block text-[9px] font-bold uppercase tracking-[0.18em] text-[#9a9aa2] mt-0.5">PAT 2026</span>
+          <div className="flex items-start gap-1 min-w-0">
+            <div className="leading-none min-w-0">
+              <span className="block text-[17px] font-extrabold tracking-tight text-white truncate">{appTitle}</span>
+              <span className="block text-[9px] font-bold uppercase tracking-[0.18em] text-[#9a9aa2] mt-0.5 truncate">{appSubtitle}</span>
+            </div>
+            {isAdminLoggedIn && (
+              <button
+                type="button"
+                onClick={openTitleEditor}
+                className="shrink-0 rounded-md p-1 text-[#9a9aa2] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                title="Edit judul (admin)"
+                aria-label="Edit judul aplikasi"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -310,6 +385,86 @@ export default function App() {
           )}
         </div>
       </header>
+
+      {/* EDIT JUDUL (ADMIN) */}
+      {showTitleEditor && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-pop">
+          <div className="bg-[#141416] text-[#f4f4f5] w-full max-w-sm rounded-3xl p-6 shadow-2xl relative border-2 border-[#2a2a2e]">
+            <button
+              onClick={() => setShowTitleEditor(false)}
+              className="absolute top-4 right-4 text-[#6b6b73] hover:text-[#e5e5e5] transition-colors cursor-pointer"
+              aria-label="Tutup editor judul"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <h2 className="text-xl font-black text-white">Edit Judul Aplikasi</h2>
+            <p className="text-xs text-[#9a9aa2] font-medium mt-1 mb-5">
+              Judul ini tampil di bar atas untuk semua pengguna dan tersimpan permanen.
+            </p>
+
+            {titleError && (
+              <div className="bg-[#2a1113] border border-red-500/40 text-red-300 px-3 py-2 rounded-xl text-center text-xs font-bold mb-4">
+                {titleError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveTitle} className="space-y-4">
+              <div>
+                <label htmlFor="app-title-input" className="block text-xs font-bold uppercase tracking-wider text-[#9a9aa2] mb-1">
+                  Judul Utama
+                </label>
+                <input
+                  id="app-title-input"
+                  type="text"
+                  required
+                  autoFocus
+                  maxLength={40}
+                  value={titleDraft}
+                  onChange={(e) => setTitleDraft(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Escape') setShowTitleEditor(false); }}
+                  placeholder="Mis. Kuis"
+                  className="w-full text-center text-lg font-bold py-2.5 px-4 rounded-xl bg-[#1b1b1e] border-2 border-[#2a2a2e] focus:border-white/50 outline-none transition-all"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="app-subtitle-input" className="block text-xs font-bold uppercase tracking-wider text-[#9a9aa2] mb-1">
+                  Subjudul
+                </label>
+                <input
+                  id="app-subtitle-input"
+                  type="text"
+                  required
+                  maxLength={40}
+                  value={subtitleDraft}
+                  onChange={(e) => setSubtitleDraft(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Escape') setShowTitleEditor(false); }}
+                  placeholder="Mis. PAT 2026"
+                  className="w-full text-center text-lg font-bold py-2.5 px-4 rounded-xl bg-[#1b1b1e] border-2 border-[#2a2a2e] focus:border-white/50 outline-none transition-all"
+                />
+              </div>
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowTitleEditor(false)}
+                  className="flex-1 bg-[#1b1b1e] hover:bg-[#2a2a2e] text-[#f4f4f5] font-extrabold py-3 rounded-xl transition-all cursor-pointer text-sm border border-[#2a2a2e]"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={titleSaving}
+                  className="flex-1 bg-white hover:bg-[#e5e5e5] active:scale-95 text-[#0b0b0c] font-extrabold py-3 rounded-xl shadow-lg transition-all cursor-pointer text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {titleSaving ? 'Menyimpan…' : 'Simpan Judul'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* ADMIN LOGIN MODAL */}
       {showLoginModal && (

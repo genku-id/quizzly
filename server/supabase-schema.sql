@@ -21,6 +21,14 @@ create table if not exists public.game_history (
   leaderboard jsonb not null default '[]'::jsonb
 );
 
+-- Judul aplikasi di topbar (dapat diedit admin lewat pensil kecil di Kuis)
+create table if not exists public.app_settings (
+  id text primary key,
+  title text not null default 'Kuis',
+  subtitle text not null default 'PAT 2026',
+  updated_at timestamptz default now()
+);
+
 -- Opsi A (paling aman untuk server-only): gunakan service role key di env Render
 --   SUPABASE_URL=...
 --   SUPABASE_KEY=<service_role_key>
@@ -46,3 +54,11 @@ drop policy if exists "history public delete" on public.game_history;
 create policy "history public read" on public.game_history for select using (true);
 create policy "history public write" on public.game_history for insert with check (true);
 create policy "history public delete" on public.game_history for delete using (true);
+
+alter table public.app_settings enable row level security;
+drop policy if exists "settings public read" on public.app_settings;
+drop policy if exists "settings public write" on public.app_settings;
+create policy "settings public read" on public.app_settings for select using (true);
+create policy "settings public write" on public.app_settings for insert with check (true);
+drop policy if exists "settings public update" on public.app_settings;
+create policy "settings public update" on public.app_settings for update using (true) with check (true);

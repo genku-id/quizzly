@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url';
 import { v4 as uuidv4 } from 'uuid';
 import { getAllQuizzes, getQuizById, saveQuiz, deleteQuiz, syncQuizzesFromSupabase } from './storage.js';
 import { getAllHistory, deleteHistoryItem, clearAllHistory, syncHistoryFromSupabase } from './historyStorage.js';
+import { getAppSettings, saveAppSettings, syncSettingsFromSupabase } from './settingsStorage.js';
 import { RoomManager } from './rooms.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -32,6 +33,28 @@ const roomManager = new RoomManager(io);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', time: new Date().toISOString() });
+});
+
+// Judul aplikasi di topbar (dapat diedit admin lewat pensil kecil).
+app.get('/api/settings', (req, res) => {
+  res.json(getAppSettings());
+});
+
+app.put('/api/settings', async (req, res) => {
+  const { title, subtitle } = req.body || {};
+  if (title != null && String(title).trim() === '') {
+    return res.status(400).json({ error: 'Judul tidak boleh kosong.' });
+  }
+  if (subtitle != null && String(subtitle).trim() === '') {
+    return res.status(400).json({ error: 'Subjudul tidak boleh kosong.' });
+  }
+  try {
+    const saved = await saveAppSettings({ title, subtitle });
+    res.json(saved);
+  } catch (err) {
+    console.error('[API] Gagal menyimpan settings:', err.message);
+    res.status(err.statusCode || 500).json({ error: err.message || 'Gagal menyimpan judul.' });
+  }
 });
 
 app.get('/api/quizzes', (req, res) => {
@@ -379,4 +402,5 @@ server.listen(PORT, async () => {
   console.log(`🚀 Quizzly Realtime Server running on port ${PORT}`);
   await syncQuizzesFromSupabase();
   await syncHistoryFromSupabase();
+  await syncSettingsFromSupabase();
 });
